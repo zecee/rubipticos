@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_24_222242) do
   create_table "app_settings", force: :cascade do |t|
     t.string "source_url", null: false
     t.text "welcome_text", null: false
