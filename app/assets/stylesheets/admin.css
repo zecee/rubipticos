@@ -160,6 +160,13 @@ button.admin-button { border: 0; font: inherit; cursor: pointer; }
 @media (max-width: 30rem) {
   .admin-pagination { gap: .3rem; }
   .admin-pagination .admin-pagination__far { display: none; }
+<<<<<<< HEAD
+=======
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar, .admin-pagination a { transition: none; }
+>>>>>>> 74059f4 (feat(admin): add first and last page arrows to the cryptics pagination)
 }
 
 @media (prefers-reduced-motion: reduce) {
