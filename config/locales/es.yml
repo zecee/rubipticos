@@ -50,6 +50,14 @@ es:
         difficulty: Dificultad
         multiplier: Multiplicador
 
+      puzzle_type_score:
+        puzzle_type: Tipo
+        points: Puntos
+
+      difficulty_multiplier:
+        difficulty: Dificultad
+        multiplier: Multiplicador
+
       cryptic:
         external_id: ID de la fuente
         clue: Enunciado
