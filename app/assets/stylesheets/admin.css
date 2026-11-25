@@ -166,6 +166,10 @@ button.admin-button { border: 0; font: inherit; cursor: pointer; }
   .admin-sidebar, .admin-pagination a { transition: none; }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .admin-sidebar, .admin-pagination a { transition: none; }
+}
+
 /* Filtros de listados */
 .admin .admin-filters {
   display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: flex-end; margin: 0;
