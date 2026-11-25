@@ -1,5 +1,8 @@
+<<<<<<< HEAD
 require "will_paginate/view_helpers/action_view"
 
+=======
+>>>>>>> 74059f4 (feat(admin): add first and last page arrows to the cryptics pagination)
 module Admin
   # Paginación del admin: primera, anterior, una ventana de páginas, siguiente y última.
   # Anterior y siguiente están siempre (deshabilitadas en los bordes); primera y última
