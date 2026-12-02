@@ -67,7 +67,7 @@ class Cryptic < ApplicationRecord
 
   # Solo letras en minúscula: sin tildes, espacios ni signos. La Ñ se distingue de la N.
   def self.letters(text)
-    text.to_s.downcase
+    text.to_s.unicode_normalize(:nfc).downcase
         .tr("ñ", "\u0001")
         .unicode_normalize(:nfd)
         .gsub(/\p{Mn}/, "")

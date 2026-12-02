@@ -58,10 +58,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_200000) do
     t.datetime "solved_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "attempts_count", default: 0, null: false
+    t.datetime "finished_at"
     t.index ["cryptic_id"], name: "index_games_on_cryptic_id"
     t.index ["player_id", "cryptic_id"], name: "index_games_on_player_id_and_cryptic_id", unique: true
     t.index ["player_id"], name: "index_games_on_pending_player", unique: true, where: "status IN ('PREPARED', 'IN_PROGRESS')"
     t.index ["player_id"], name: "index_games_on_player_id"
+    t.check_constraint "attempts_count BETWEEN 0 AND 5", name: "games_attempts_count_range"
   end
 
   create_table "players", force: :cascade do |t|

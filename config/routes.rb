@@ -6,6 +6,8 @@ Rails.application.routes.draw do
 
   resources :games, only: %i[new create show] do
     post :start, on: :member
+    post :answer, on: :member
+    post :surrender, on: :member
   end
 
   resource :player, only: %i[new create edit update] do
