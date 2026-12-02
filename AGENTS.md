@@ -17,8 +17,8 @@
 
 ## Service objects
 - Implementarlos como clases Ruby simples en `app/services`.
-- Nombrarlos según el caso de uso, usando namespaces cuando ayuden
-  a agruparlos: `Appointments::Book`.
+- Nombrarlos según el caso de uso, siempre con sufijo `Service`, usando namespaces
+  cuando ayuden a agruparlos: `Appointments::BookService`.
 - Recibir dependencias y datos mediante argumentos keyword en `initialize`.
 - Exponer `call` como único método público de ejecución.
 - Retornar el resultado principal cuando la operación sea exitosa.
