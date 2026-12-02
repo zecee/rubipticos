@@ -8,6 +8,7 @@ Rails.application.routes.draw do
     post :start, on: :member
     post :answer, on: :member
     post :surrender, on: :member
+    post :hint, on: :member
   end
 
   resource :player, only: %i[new create edit update] do

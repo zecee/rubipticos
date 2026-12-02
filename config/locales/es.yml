@@ -1,4 +1,18 @@
 es:
+  cryptic_types:
+    anagrama: Anagrama
+    oculta: Oculta
+    charada: Charada
+    contenedor: Contenedor
+    inversion: Inversión
+    supresion: Supresión
+    homofono: Homófono
+    doble_definicion: Doble definición
+    iniciales: Iniciales
+    finales: Finales
+    sustitucion: Sustitución
+    simbolos: Símbolos
+    combinada: Combinada
   activerecord:
     models:
       player: Jugador
@@ -26,6 +40,7 @@ es:
 
       game:
         cryptic: Críptico
+        hints_used: Pistas usadas
 
       puzzle_type_score:
         puzzle_type: Tipo

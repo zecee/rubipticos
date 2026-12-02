@@ -1,0 +1,25 @@
+<section aria-labelledby="hints-heading">
+  <h2 id="hints-heading">Pistas</h2>
+  <p>Pistas usadas: <%= game.hints_used %> de <%= Game::MAX_HINTS %>.</p>
+  <p>Cada pista resta 0,20 al factor de pistas del puntaje.</p>
+
+  <% if game.hints_used >= 1 %>
+    <p><strong>Tipo:</strong> <%= t("cryptic_types.#{game.cryptic.puzzle_type}") %></p>
+  <% end %>
+  <% if game.hints_used >= 2 %>
+    <p><strong>Definición:</strong> <%= game.cryptic.definitions.to_sentence %></p>
+  <% end %>
+  <% if game.hints_used >= 3 %>
+    <p><strong>Indicador:</strong> <%= game.cryptic.indicators.to_sentence.presence || "Este críptico no tiene indicador." %></p>
+    <p><strong>Material:</strong> <%= game.cryptic.material.to_sentence.presence || "Este críptico no tiene material." %></p>
+  <% end %>
+  <% if game.hints_used >= 4 %>
+    <p><strong>Ayuda:</strong> <%= game.cryptic.hint.presence || "Este críptico no tiene ayuda adicional." %></p>
+  <% end %>
+
+  <% if game.hints_available? %>
+    <%= button_to "Pedir siguiente pista", hint_game_path(game), class: "button" %>
+  <% elsif game.in_progress? %>
+    <p>Ya pediste todas las pistas disponibles.</p>
+  <% end %>
+</section>

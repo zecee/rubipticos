@@ -13,7 +13,7 @@
 <% elsif @game.in_progress? %>
   <h1>Partida en curso</h1>
   <section aria-label="Críptico">
-    <h2><%= @game.cryptic.clue %> <%= @game.cryptic.enumeration %></h2>
+    <h2><%= game_clue(@game) %> <%= @game.cryptic.enumeration %></h2>
   </section>
   <p data-controller="game-timer"
      data-game-timer-started-at-value="<%= @game.started_at.iso8601(3) %>"
@@ -28,6 +28,7 @@
     <%= form.text_field :answer, required: true, autocomplete: "off" %>
     <%= form.submit "Responder", class: "button" %>
   <% end %>
+  <%= render "hints", game: @game %>
   <%= button_to "Rendirse", surrender_game_path(@game),
         data: { turbo_confirm: "¿Querés rendirte? Se revelará la solución y sumarás 0 puntos." } %>
 <% else %>
@@ -38,6 +39,7 @@
     <p><%= @game.cryptic.explanation %></p>
     <p>Tiempo oficial: <time><%= @game.elapsed_seconds %> s</time></p>
     <p>Intentos utilizados: <%= @game.attempts_count %> de <%= Game::MAX_ATTEMPTS %>.</p>
+    <p>Pistas utilizadas: <%= @game.hints_used %> de <%= Game::MAX_HINTS %>.</p>
     <% unless @game.solved? %>
       <p>Puntos: 0.</p>
     <% end %>
