@@ -1,5 +1,5 @@
 module Games
-  class Assign < BaseService
+  class AssignService < BaseService
     def initialize(player:, difficulty:)
       @player = player
       @difficulty = difficulty

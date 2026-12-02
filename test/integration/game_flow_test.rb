@@ -67,7 +67,7 @@ class GameFlowTest < ActionDispatch::IntegrationTest
       follow_redirect!
       assert_select "h2", text: "#{game.cryptic.clue} #{game.cryptic.enumeration}"
       assert_no_puzzle_secrets
-      assert_select "input[name=answer]", count: 0
+      assert_select "input[name=answer]", count: 1
 
       travel 25.hours + 65.seconds
       post start_game_path(game)
