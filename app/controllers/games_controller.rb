@@ -1,6 +1,6 @@
 class GamesController < PublicController
   before_action :require_player
-  before_action :set_game, only: %i[show start answer surrender]
+  before_action :set_game, only: %i[show start answer surrender hint]
 
   def new
     pending_game = current_player.pending_game
@@ -38,6 +38,15 @@ class GamesController < PublicController
 
   def surrender
     result = Games::SurrenderService.new(game: @game).call
+    if result.success?
+      redirect_to result.value, status: :see_other
+    else
+      render_game_error(result.error)
+    end
+  end
+
+  def hint
+    result = Games::RevealHintService.new(game: @game).call
     if result.success?
       redirect_to result.value, status: :see_other
     else

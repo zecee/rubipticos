@@ -1,8 +1,10 @@
 class Game < ApplicationRecord
   MAX_ATTEMPTS = 5
+  MAX_HINTS = 4
 
   class InvalidTransition < StandardError; end
   class InvalidAnswer < StandardError; end
+  class HintsExhausted < StandardError; end
 
   belongs_to :player
   belongs_to :cryptic
@@ -20,6 +22,8 @@ class Game < ApplicationRecord
   validates :cryptic_id, uniqueness: { scope: :player_id }
   validates :player_id, uniqueness: { conditions: -> { pending } }, if: -> { prepared? || in_progress? }
   validates :attempts_count, numericality: { only_integer: true, in: 0..MAX_ATTEMPTS }
+  validates :hints_used, numericality: { only_integer: true, in: 0..MAX_HINTS }
+  validates :hints_used, numericality: { equal_to: 0 }, if: :prepared?
   validates :started_at, absence: true, if: :prepared?
   validates :started_at, presence: true, unless: :prepared?
   validates :finished_at, presence: true, if: :finished?
@@ -35,6 +39,22 @@ class Game < ApplicationRecord
 
   def attempts_remaining
     MAX_ATTEMPTS - attempts_count
+  end
+
+  def hints_available?
+    in_progress? && hints_used < MAX_HINTS
+  end
+
+  def reveal_hint!
+    with_lock do
+      if !in_progress?
+        raise InvalidTransition, "Solo podés pedir pistas en una partida en curso."
+      end
+      raise HintsExhausted, "Ya pediste las cuatro pistas de esta partida." if hints_used == MAX_HINTS
+
+      update!(hints_used: hints_used + 1)
+    end
+    self
   end
 
   def start!
