@@ -1,6 +1,6 @@
 require "test_helper"
 
-class Games::AssignTest < ActiveSupport::TestCase
+class Games::AssignServiceTest < ActiveSupport::TestCase
   setup do
     @player = Player.create!(name: "Jugador")
   end
@@ -15,7 +15,7 @@ class Games::AssignTest < ActiveSupport::TestCase
     assert_predicate game, :prepared?
     assert_nil game.started_at
     other = Player.create!(name: "Otra persona")
-    assert_equal cryptics(:medium), Games::Assign.new(player: other, difficulty: "medio").call.value.cryptic
+    assert_equal cryptics(:medium), Games::AssignService.new(player: other, difficulty: "medio").call.value.cryptic
   end
 
   test "repeated requests reuse the pending game even for another difficulty or exhausted catalog" do
@@ -74,6 +74,6 @@ class Games::AssignTest < ActiveSupport::TestCase
   private
 
   def assign(difficulty)
-    Games::Assign.new(player: @player, difficulty: difficulty).call
+    Games::AssignService.new(player: @player, difficulty: difficulty).call
   end
 end
