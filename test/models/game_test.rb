@@ -94,7 +94,8 @@ class GameTest < ActiveSupport::TestCase
   end
 
   test "database keeps required columns and checks the attempts range" do
-    assert_equal [ "games_attempts_count_range" ], Game.connection.check_constraints(:games).map(&:name)
+    assert_equal %w[games_attempts_count_range games_hints_used_range],
+      Game.connection.check_constraints(:games).map(&:name).sort
     [ { status: nil }, { player_id: nil }, { cryptic_id: nil },
       { attempts_count: nil }, { attempts_count: -1 }, { attempts_count: 6 } ].each do |attributes|
       assert_raises(ActiveRecord::StatementInvalid) { @game.update_columns(attributes) }
