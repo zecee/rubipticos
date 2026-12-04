@@ -28,3 +28,24 @@
 /* Columnas numéricas de una tabla: alineadas a la derecha para comparar de un vistazo. */
 .admin-table th.admin-num, .admin-table td.admin-num { text-align: right; white-space: nowrap; }
 .admin-num { font-variant-numeric: tabular-nums; }
+
+/* Campos con error de validación */
+.admin .admin-field--invalid label { color: var(--admin-bad); }
+.admin .admin-field--invalid input,
+.admin .admin-field--invalid select { border-color: var(--admin-bad); background: #fff8f7; }
+.admin .admin-field--invalid input:focus-visible,
+.admin .admin-field--invalid select:focus-visible { outline: 3px solid rgb(179 38 30 / .3); border-color: var(--admin-bad); }
+.admin-field__error { margin: 0; display: flex; gap: .4rem; align-items: baseline; font-size: .85rem; font-weight: 600; color: var(--admin-bad); }
+.admin-field__error::before { content: "!"; flex: none; width: 1rem; height: 1rem; line-height: 1rem; text-align: center; border-radius: 50%; background: var(--admin-bad); color: #fff; font-size: .7rem; }
+
+/* Página 403 */
+.admin .admin-forbidden {
+  width: 100%; max-width: 34rem; box-sizing: border-box; margin: 2rem auto; padding: 2rem 1.5rem;
+  display: flex; flex-direction: column; align-items: center; gap: .75rem; text-align: center;
+  background: var(--admin-surface); border: 1px solid var(--admin-line); border-top: 4px solid var(--admin-bad);
+}
+.admin-forbidden h1 { margin: 0; font-size: 1.4rem; }
+.admin-forbidden p { margin: 0; color: var(--admin-muted); }
+.admin-forbidden .admin-answer { justify-content: center; }
+.admin-forbidden .admin-answer__cell { width: 2.6rem; height: 2.9rem; font-size: 1.6rem; color: var(--admin-bad); border-color: var(--admin-bad); }
+.admin-forbidden__actions { margin-top: .5rem; }

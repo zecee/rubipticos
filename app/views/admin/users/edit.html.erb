@@ -3,3 +3,15 @@
 <section class="admin-card admin-card--narrow">
   <%= render "form", user: @user %>
 </section>
+
+<% unless @user == current_user %>
+  <%= render "admin/shared/card", title: "Restablecer contraseña", modifier: "narrow" do %>
+    <p class="admin-card__text">
+      Genera una contraseña nueva y cierra las sesiones abiertas de este usuario.
+      La contraseña actual deja de funcionar.
+    </p>
+    <%= button_to "Restablecer contraseña", reset_password_admin_user_path(@user), method: :patch,
+                  class: "admin-button admin-button--danger",
+                  form: { data: { turbo_confirm: "¿Restablecer la contraseña de #{@user.email_address}? La actual dejará de funcionar." } } %>
+  <% end %>
+<% end %>

@@ -64,6 +64,13 @@
 }
 .admin-auth .admin-auth__submit:hover { background: var(--auth-ruby-dark); }
 .admin-auth .admin-auth__submit:focus-visible { outline: 3px solid #ffd84d; outline-offset: 2px; }
+.admin-auth__footer button { background: none; border: 0; padding: 0; font: inherit; color: var(--auth-ruby); text-decoration: underline; cursor: pointer; }
 
 .admin-auth__footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; font-size: .8rem; color: var(--auth-muted); }
 .admin-auth__footer a { color: var(--auth-ruby); }
+
+/* Campos con error */
+.admin-auth__field--invalid label { color: var(--auth-ruby); }
+.admin-auth .admin-auth__field--invalid input { border-color: var(--auth-ruby); background: #fff8f7; }
+.admin-auth__error { margin: 0; display: flex; gap: .4rem; align-items: baseline; font-size: .85rem; font-weight: 600; color: var(--auth-ruby); }
+.admin-auth__error::before { content: "!"; flex: none; width: 1rem; height: 1rem; line-height: 1rem; text-align: center; border-radius: 50%; background: var(--auth-ruby); color: #fff; font-size: .7rem; }

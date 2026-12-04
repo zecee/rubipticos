@@ -26,6 +26,7 @@ es:
     attributes:
       user:
         email_address: Email
+        current_password: Contraseña actual
         password: Contraseña
         password_confirmation: Confirmación de contraseña
         role: Rol

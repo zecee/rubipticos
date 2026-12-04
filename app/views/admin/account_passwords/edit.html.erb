@@ -1,0 +1,42 @@
+<%= render "admin/shared/page_header", title: "Cambiar mi contraseña", description: @user.email_address %>
+
+<section class="admin-card admin-card--narrow">
+  <% if @user.errors.any? %>
+    <div class="admin-flash admin-flash--alert" role="alert">
+      <p>No pudimos cambiar la contraseña. Revisá los campos marcados en rojo.</p>
+    </div>
+  <% end %>
+
+  <%= form_with model: @user, scope: :user, url: admin_account_password_path, method: :patch,
+                class: "admin-form", html: { novalidate: true } do |form| %>
+    <div class="<%= admin_field_class(@user, :current_password) %>">
+      <%= form.label :current_password, "Contraseña actual" %>
+      <%= form.password_field :current_password, required: true, autocomplete: "current-password", maxlength: 72,
+                              aria: admin_input_aria(@user, :current_password) %>
+      <%= admin_field_error(@user, :current_password) %>
+    </div>
+
+    <div class="<%= admin_field_class(@user, :password) %>">
+      <%= form.label :password, "Nueva contraseña" %>
+      <%= form.password_field :password, required: true, autocomplete: "new-password", maxlength: 72,
+                              minlength: User::PASSWORD_MIN_LENGTH,
+                              aria: admin_input_aria(@user, :password, describedby: "password-help") %>
+      <p id="password-help" class="admin-field__hint">Al menos <%= User::PASSWORD_MIN_LENGTH %> caracteres.</p>
+      <%= admin_field_error(@user, :password) %>
+    </div>
+
+    <div class="<%= admin_field_class(@user, :password_confirmation) %>">
+      <%= form.label :password_confirmation, "Repetir nueva contraseña" %>
+      <%= form.password_field :password_confirmation, required: true, autocomplete: "new-password", maxlength: 72,
+                              aria: admin_input_aria(@user, :password_confirmation) %>
+      <%= admin_field_error(@user, :password_confirmation) %>
+    </div>
+
+    <p class="admin-field__hint">Al guardar se cierran tus sesiones en otros dispositivos.</p>
+
+    <div class="admin-form__actions">
+      <%= form.button "Cambiar contraseña", class: "admin-button", data: { turbo_submits_with: "Guardando…" } %>
+      <%= link_to "Cancelar", admin_root_path %>
+    </div>
+  <% end %>
+</section>

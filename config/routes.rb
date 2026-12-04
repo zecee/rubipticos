@@ -2,7 +2,6 @@ Rails.application.routes.draw do
   root "pages#home"
 
   resource :session
-  resources :passwords, param: :token
 
   resources :games, only: %i[new create show] do
     post :start, on: :member
@@ -21,6 +20,7 @@ Rails.application.routes.draw do
     resources :cryptics, only: %i[index show update]
     resources :syncs, only: %i[index create]
     resource :scoring, only: %i[show update], controller: "scoring"
+    resource :account_password, only: %i[edit update]
     resources :players, only: :index do
       member do
         patch :block
@@ -33,6 +33,7 @@ Rails.application.routes.draw do
       member do
         patch :activate
         patch :deactivate
+        patch :reset_password
       end
     end
   end
