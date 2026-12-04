@@ -64,6 +64,7 @@
 }
 .admin-auth .admin-auth__submit:hover { background: var(--auth-ruby-dark); }
 .admin-auth .admin-auth__submit:focus-visible { outline: 3px solid #ffd84d; outline-offset: 2px; }
+.admin-auth__footer button { background: none; border: 0; padding: 0; font: inherit; color: var(--auth-ruby); text-decoration: underline; cursor: pointer; }
 
 .admin-auth__footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; font-size: .8rem; color: var(--auth-muted); }
 .admin-auth__footer a { color: var(--auth-ruby); }
