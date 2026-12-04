@@ -2,6 +2,7 @@ class User < ApplicationRecord
   ROLES = %w[admin score_editor].freeze
   ROLE_LABELS = { "admin" => "Administrador", "score_editor" => "Editor de puntajes" }.freeze
   PASSWORD_MIN_LENGTH = 8
+  PASSWORD_LENGTH = 12
 
   has_secure_password
   has_many :sessions, dependent: :destroy
@@ -26,6 +27,20 @@ class User < ApplicationRecord
 
   def role_label
     ROLE_LABELS.fetch(role)
+  end
+
+  def self.generate_password
+    SecureRandom.alphanumeric(PASSWORD_LENGTH)
+  end
+
+  # Genera una contraseña nueva, cierra las sesiones abiertas y la devuelve en el mensaje
+  def reset_password!
+    new_password = self.class.generate_password
+    transaction do
+      update!(password: new_password)
+      sessions.destroy_all
+    end
+    new_password
   end
 
   private
