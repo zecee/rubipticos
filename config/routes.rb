@@ -21,6 +21,7 @@ Rails.application.routes.draw do
     resources :cryptics, only: %i[index show update]
     resources :syncs, only: %i[index create]
     resource :scoring, only: %i[show update], controller: "scoring"
+    resource :account_password, only: %i[edit update]
     resources :players, only: :index do
       member do
         patch :block
