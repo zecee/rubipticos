@@ -30,6 +30,7 @@
   <div class="admin-sidebar__me">
     <strong><%= current_user.email_address %></strong>
     <span><%= current_user.role_label %></span>
+    <%= link_to "Cambiar mi contraseña", edit_admin_account_password_path, class: "admin-sidebar__link" %>
     <%= button_to "Cerrar sesión", session_path, method: :delete, class: "admin-sidebar__logout" %>
   </div>
 </aside>
