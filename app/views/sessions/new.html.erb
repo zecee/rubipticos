@@ -28,5 +28,7 @@
 
 <footer class="admin-auth__footer">
   <span>No hay registro público.</span>
-  <%= link_to "¿Olvidaste tu contraseña?", new_password_path %>
+  <%= button_tag "¿Olvidaste tu contraseña?",
+                 type: "button",
+                 onclick: "alert('Contactá a un administrador para restablecer tu contraseña.')" %>
 </footer>
