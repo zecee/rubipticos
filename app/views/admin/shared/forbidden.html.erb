@@ -1,3 +1,16 @@
-<%= render "admin/shared/page_header", title: "Sin permiso",
-           description: "Tu rol (#{current_user.role_label}) no puede ver esta página." %>
-<p><%= link_to "Ir a Puntajes", admin_scoring_path, class: "admin-button" %></p>
+<% content_for :title, "Sin permiso" %>
+<section class="admin-forbidden" aria-labelledby="forbidden-title">
+  <p class="admin-answer" aria-hidden="true">
+    <span class="admin-answer__word">
+      <span class="admin-answer__cell">4</span><span class="admin-answer__cell">0</span><span class="admin-answer__cell">3</span>
+    </span>
+  </p>
+  <h1 id="forbidden-title">Esta casilla no es para vos</h1>
+  <p>
+    Tu rol (<strong><%= current_user.role_label %></strong>) no incluye esta sección.
+    Si creés que es un error, pedile a un administrador que revise tu rol.
+  </p>
+  <div class="admin-forbidden__actions">
+    <%= link_to "Ir a Puntajes", admin_scoring_path, class: "admin-button" %>
+  </div>
+</section>
