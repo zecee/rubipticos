@@ -1,6 +1,6 @@
 module Admin
   class UsersController < BaseController
-    before_action :set_user, only: %i[edit update activate deactivate]
+    before_action :set_user, only: %i[edit update activate deactivate reset_password]
 
     def index
       @users = User.order(:email_address)
@@ -12,8 +12,11 @@ module Admin
 
     def create
       @user = User.new(user_params)
+      @user.password = User.generate_password
+
       if @user.save
-        redirect_to admin_users_path, status: :see_other, notice: "Usuario #{@user.email_address} creado."
+        redirect_to admin_users_path, status: :see_other,
+                    notice: password_notice(@user, @user.password, "se generó")
       else
         render :new, status: :unprocessable_entity
       end
@@ -27,6 +30,17 @@ module Admin
         redirect_to admin_users_path, status: :see_other, notice: "Usuario #{@user.email_address} actualizado."
       else
         render :edit, status: :unprocessable_entity
+      end
+    end
+
+    def reset_password
+      if @user == current_user
+        redirect_to admin_users_path, status: :see_other,
+                    alert: "No podés restablecer tu propia contraseña desde acá."
+      else
+        password = @user.reset_password!
+        redirect_to admin_users_path, status: :see_other,
+                    notice: password_notice(@user, password, "se restableció")
       end
     end
 
@@ -51,15 +65,17 @@ module Admin
       @user = User.find(params[:id])
     end
 
-    # La contraseña en blanco deja la actual. Un admin no puede cambiarse el rol a sí mismo.
+    # La contraseña nunca viene del formulario. Un admin no puede cambiarse el rol a sí mismo.
     def user_params
-      permitted = params.expect(user: %i[email_address password password_confirmation role])
+      permitted = params.expect(user: %i[email_address role])
       permitted.delete(:role) if @user == current_user
-      if permitted[:password].blank? && @user&.persisted?
-        permitted.delete(:password)
-        permitted.delete(:password_confirmation)
-      end
       permitted
+    end
+
+    # TODO: cuando haya mailer, mandar la contraseña por mail y sacar la aclaración de prueba.
+    def password_notice(user, password, action)
+      "La contraseña para el usuario '#{user.email_address}' #{action} y se envió a su correo electrónico. " \
+        "Aclaración: en esta versión de prueba el correo no se envía y la contraseña es: #{password}"
     end
   end
 end
