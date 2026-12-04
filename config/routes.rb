@@ -2,7 +2,6 @@ Rails.application.routes.draw do
   root "pages#home"
 
   resource :session
-  resources :passwords, param: :token
 
   resources :games, only: %i[new create show] do
     post :start, on: :member
