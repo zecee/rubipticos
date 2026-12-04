@@ -24,11 +24,7 @@ module Admin
       return if current_user&.active?
 
       terminate_session
-<<<<<<< HEAD
       redirect_to new_session_path, alert: "Tu usuario está desactivado. Contactá a un administrador."
-=======
-      redirect_to new_session_path, alert: "Tu usuario está desactivado."
->>>>>>> main
     end
 
     def require_admin

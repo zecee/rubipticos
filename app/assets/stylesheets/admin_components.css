@@ -28,7 +28,6 @@
 /* Columnas numéricas de una tabla: alineadas a la derecha para comparar de un vistazo. */
 .admin-table th.admin-num, .admin-table td.admin-num { text-align: right; white-space: nowrap; }
 .admin-num { font-variant-numeric: tabular-nums; }
-<<<<<<< HEAD
 
 /* Campos con error de validación */
 .admin .admin-field--invalid label { color: var(--admin-bad); }
@@ -50,5 +49,3 @@
 .admin-forbidden .admin-answer { justify-content: center; }
 .admin-forbidden .admin-answer__cell { width: 2.6rem; height: 2.9rem; font-size: 1.6rem; color: var(--admin-bad); border-color: var(--admin-bad); }
 .admin-forbidden__actions { margin-top: .5rem; }
-=======
->>>>>>> main

@@ -20,10 +20,7 @@ Rails.application.routes.draw do
     resources :cryptics, only: %i[index show update]
     resources :syncs, only: %i[index create]
     resource :scoring, only: %i[show update], controller: "scoring"
-<<<<<<< HEAD
     resource :account_password, only: %i[edit update]
-=======
->>>>>>> main
     resources :players, only: :index do
       member do
         patch :block
@@ -36,10 +33,7 @@ Rails.application.routes.draw do
       member do
         patch :activate
         patch :deactivate
-<<<<<<< HEAD
         patch :reset_password
-=======
->>>>>>> main
       end
     end
   end
