@@ -1,6 +1,7 @@
 <%# locals: (user:) -%>
 <% if user.errors.any? %>
-  <div class="admin-form__errors">
+  <div class="admin-flash admin-flash--alert" role="alert">
+    <p>No pudimos guardar el usuario. Revisá los campos marcados en rojo.</p>
     <% user.errors[:base].each do |message| %>
       <p><%= message %></p>
     <% end %>
@@ -15,24 +16,7 @@
     <%= admin_field_error(user, :email_address) %>
   </div>
 
-  <% if user.persisted? %>
-    <div class="<%= admin_field_class(user, :password) %>">
-      <%= form.label :password, "Contraseña" %>
-      <%= form.password_field :password, autocomplete: "new-password", minlength: User::PASSWORD_MIN_LENGTH,
-                              aria: admin_input_aria(user, :password, describedby: "password-help") %>
-      <p id="password-help" class="admin-field__hint">
-        Al menos <%= User::PASSWORD_MIN_LENGTH %> caracteres. Dejala en blanco para mantener la actual.
-      </p>
-      <%= admin_field_error(user, :password) %>
-    </div>
-
-    <div class="<%= admin_field_class(user, :password_confirmation) %>">
-      <%= form.label :password_confirmation, "Repetir contraseña" %>
-      <%= form.password_field :password_confirmation, autocomplete: "new-password",
-                              aria: admin_input_aria(user, :password_confirmation) %>
-      <%= admin_field_error(user, :password_confirmation) %>
-    </div>
-  <% else %>
+  <% if user.new_record? %>
     <p class="admin-field__hint">
       La contraseña se genera automáticamente al crear el usuario.
     </p>
