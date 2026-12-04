@@ -19,18 +19,17 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   test "create with invalid credentials" do
     post session_path, params: { email_address: @user.email_address, password: "wrong" }
 
-    assert_redirected_to new_session_path
+    assert_response :unprocessable_entity
     assert_nil cookies[:session_id]
-
-    follow_redirect!
-    assert_select ".admin-auth__card [role=alert]", text: "Email o contraseña incorrectos."
+    assert_select ".admin-auth__card [role=alert]", text: "Email y/o contraseña incorrectos."
   end
 
   test "create rejects an inactive user" do
     post session_path, params: { email_address: users(:inactive).email_address, password: "password" }
 
-    assert_redirected_to new_session_path
+    assert_response :unprocessable_entity
     assert_nil cookies[:session_id]
+    assert_select ".admin-auth__card [role=alert]", text: "Tu usuario está desactivado. Contactá a un administrador."
   end
 
   test "destroy" do
