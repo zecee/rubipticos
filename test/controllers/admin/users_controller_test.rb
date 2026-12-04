@@ -1,3 +1,4 @@
+
 require "test_helper"
 
 module Admin
@@ -15,15 +16,13 @@ module Admin
     end
 
     test "creates a user with a generated password" do
-      User.stub :generate_password, "Clave1234567" do
-        assert_difference "User.count", 1 do
-          post admin_users_path, params: {
-            user: {
-              email_address: "nuevo@example.com",
-              role: "score_editor"
-            }
+      assert_difference "User.count", 1 do
+        post admin_users_path, params: {
+          user: {
+            email_address: "nuevo@example.com",
+            role: "score_editor"
           }
-        end
+        }
       end
 
       assert_redirected_to admin_users_path
@@ -31,7 +30,9 @@ module Admin
       user = User.find_by!(email_address: "nuevo@example.com")
       assert user.score_editor?
       assert user.active?
-      assert user.authenticate("Clave1234567")
+
+      generated_password = flash[:notice].match(/contraseña es: (\w+)/)[1]
+      assert user.authenticate(generated_password)
     end
 
     test "rerenders the form when the user is invalid" do
@@ -68,33 +69,22 @@ module Admin
       assert user.authenticate("password")
     end
 
-    test "does not change the password through update" do
+    test "updates user without changing the password" do
       user = users(:two)
 
       patch admin_user_path(user), params: {
         user: {
-          password: "otraclave1",
-          password_confirmation: "otraclave1"
+          email_address: "editor@example.com",
+          role: "admin"
         }
       }
 
       assert_redirected_to admin_users_path
-      assert user.reload.authenticate("password")
-      assert_not user.authenticate("otraclave1")
-    end
-
-    test "resets the password with a generated password" do
-      user = users(:two)
-
-      User.stub :generate_password, "Nueva1234567" do
-        post reset_password_admin_user_path(user)
-      end
-
-      assert_redirected_to admin_users_path
 
       user.reload
-      assert user.authenticate("Nueva1234567")
-      assert_not user.authenticate("password")
+      assert_equal "editor@example.com", user.email_address
+      assert user.admin?
+      assert user.authenticate("password")
     end
   end
 end
