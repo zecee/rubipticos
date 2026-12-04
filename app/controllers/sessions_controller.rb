@@ -10,7 +10,10 @@ class SessionsController < ApplicationController
     @field_errors = blank_credential_errors
     return render_login_error("Completá los campos marcados en rojo.") if @field_errors.any?
 
-    if user = User.active.authenticate_by(email_address: params[:email_address].to_s, password: params[:password].to_s)
+    if inactive_account?
+      @field_errors = { email_address: nil }
+      render_login_error("Tu usuario está desactivado. Contactá a un administrador.")
+    elsif user = User.active.authenticate_by(email_address: params[:email_address].to_s, password: params[:password].to_s)
       start_new_session_for user
       redirect_to after_authentication_url
     else
@@ -35,5 +38,9 @@ class SessionsController < ApplicationController
   def render_login_error(message)
     flash.now[:alert] = message
     render :new, status: :unprocessable_entity
+  end
+
+  def inactive_account?
+    User.where(active: false).exists?(email_address: params[:email_address].to_s.strip.downcase)
   end
 end
