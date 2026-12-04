@@ -21,8 +21,10 @@ class PasswordsController < ApplicationController
     if @user.update(params.permit(:password, :password_confirmation))
       @user.sessions.destroy_all
       redirect_to new_session_path, notice: "Password has been reset."
-    else
+    elsif :password != :password_confirmation
       redirect_to edit_password_path(params[:token]), alert: "Passwords did not match."
+    else
+      redirect_to edit_password_path(params[:token]), alert: "Password reset failed."
     end
   end
 
