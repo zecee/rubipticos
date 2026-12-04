@@ -1,0 +1,36 @@
+<%# locals: (score:, multipliers:) -%>
+<% input_id = "scoring_points_#{score.puzzle_type}" %>
+<% detail = type_detail(score.puzzle_type) %>
+<div class="admin-score-type admin-score-type--<%= type_family(score.puzzle_type) %> <%= "is-invalid" if score.errors.any? %>"
+     data-scoring-editor-target="type" data-type="<%= score.puzzle_type %>">
+  <div class="admin-score-type__head">
+    <%= label_tag input_id, score.puzzle_type_label, class: "admin-score-type__name" %>
+    <span class="admin-score-type__family"><%= type_family_label(score.puzzle_type) %></span>
+  </div>
+  <p class="admin-score-type__summary" id="<%= input_id %>_hint">
+    <%= detail[:summary] %>. <span class="admin-score-type__example">Ej.: <%= detail[:example] %></span>
+  </p>
+
+  <%= render "stepper", input_id: input_id, label: score.puzzle_type_label, delta: 10, unit: "pts" do %>
+    <%= number_field_tag "scoring[points][#{score.puzzle_type}]", score.points,
+                         id: input_id, required: true, step: 1, inputmode: "numeric",
+                         min: PuzzleTypeScore::POINTS_RANGE.min, max: PuzzleTypeScore::POINTS_RANGE.max,
+                         aria: { invalid: score.errors.any? || nil,
+                                 describedby: [ "#{input_id}_hint", ("#{input_id}_error" if score.errors.any?) ].compact.join(" ") },
+                         data: { scoring_editor_target: "points", saved: score.points_in_database || score.points } %>
+  <% end %>
+
+  <% if score.errors.any? %>
+    <p class="admin-score-type__error" id="<%= input_id %>_error"><%= score.errors.full_messages.to_sentence %></p>
+  <% end %>
+
+  <dl class="admin-score-type__bases" aria-label="Base de <%= score.puzzle_type_label %> por dificultad">
+    <% Cryptic::DIFFICULTIES.each do |difficulty| %>
+      <div>
+        <dt><%= Cryptic::DIFFICULTY_LABELS.fetch(difficulty) %></dt>
+        <dd data-scoring-editor-target="base" data-difficulty="<%= difficulty %>"><%= scoring_base(score.points, multipliers[difficulty]) %></dd>
+      </div>
+    <% end %>
+  </dl>
+  <span class="admin-score-type__changed" aria-hidden="true">Sin guardar</span>
+</div>

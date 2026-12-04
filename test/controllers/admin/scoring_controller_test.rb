@@ -21,6 +21,34 @@ module Admin
       assert_select "input[name^='scoring[multipliers]']", count: Cryptic::DIFFICULTIES.size
     end
 
+    test "each type shows its family and the base for every difficulty" do
+      sign_in_as users(:two)
+      difficulty_multipliers(:avanzado).update!(multiplier: 3)
+      puzzle_type_scores(:contenedor).update!(points: 150)
+
+      get admin_scoring_path
+
+      assert_select ".admin-score-type--pieces[data-type='contenedor']" do
+        assert_select ".admin-score-type__family", text: "Unir piezas"
+        assert_select ".admin-score-type__example", text: /CA\(MI\)SA/
+        assert_select "[data-difficulty='avanzado']", text: "450"
+      end
+    end
+
+    test "invalid values are marked on their own card" do
+      sign_in_as users(:one)
+      params = valid_params
+      params[:scoring][:points]["oculta"] = "5"
+
+      patch admin_scoring_path, params: params
+
+      assert_select ".admin-score-type.is-invalid[data-type='oculta']" do
+        assert_select "input[aria-invalid='true'][data-saved='100']"
+        assert_select ".admin-score-type__error"
+      end
+      assert_select ".admin-score-type.is-invalid", count: 1
+    end
+
     test "score editor saves the rules" do
       sign_in_as users(:two)
 

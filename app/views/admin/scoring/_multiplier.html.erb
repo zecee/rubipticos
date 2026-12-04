@@ -1,0 +1,21 @@
+<%# locals: (rule:) -%>
+<% input_id = "scoring_multipliers_#{rule.difficulty}" %>
+<% level = Cryptic::DIFFICULTIES.index(rule.difficulty) %>
+<div class="admin-multiplier admin-tag--<%= rule.difficulty %> <%= "is-invalid" if rule.errors.any? %>"
+     data-scoring-editor-target="type">
+  <label for="<%= input_id %>" class="admin-multiplier__name">
+    <span class="admin-tag__level" aria-hidden="true"><% Cryptic::DIFFICULTIES.each_index do |i| %><span class="<%= "is-on" if i <= level %>"></span><% end %></span>
+    <%= rule.difficulty_label %>
+  </label>
+
+  <%= render "stepper", input_id: input_id, label: rule.difficulty_label, delta: 0.5, unit: "×", unit_first: true do %>
+    <%= number_field_tag "scoring[multipliers][#{rule.difficulty}]",
+                         number_with_precision(rule.multiplier, precision: 2, strip_insignificant_zeros: true),
+                         id: input_id, required: true, step: 0.01, inputmode: "decimal",
+                         min: 0.01, max: DifficultyMultiplier::MAXIMUM,
+                         aria: { invalid: rule.errors.any? || nil },
+                         data: { scoring_editor_target: "multiplier", difficulty: rule.difficulty,
+                                 saved: (rule.multiplier_in_database || rule.multiplier).to_s } %>
+  <% end %>
+  <span class="admin-score-type__changed" aria-hidden="true">Sin guardar</span>
+</div>

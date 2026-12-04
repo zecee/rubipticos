@@ -1,0 +1,16 @@
+<%# locals: (input_id:, label:, delta:, unit:, unit_first: false) -%>
+<%# Campo numérico con botones − y +. Los botones aparecen solo con JavaScript (scoring_editor_controller.js). %>
+<div class="admin-stepper <%= "admin-stepper--unit-first" if unit_first %>">
+  <button type="button" class="admin-stepper__button" hidden
+          data-scoring-editor-target="stepButton" data-action="scoring-editor#step"
+          data-scoring-editor-input-param="<%= input_id %>" data-scoring-editor-delta-param="<%= -delta %>"
+          aria-label="Restar <%= delta %> a <%= label %>">−</button>
+  <span class="admin-stepper__field">
+    <%= yield %>
+    <span class="admin-stepper__unit" aria-hidden="true"><%= unit %></span>
+  </span>
+  <button type="button" class="admin-stepper__button" hidden
+          data-scoring-editor-target="stepButton" data-action="scoring-editor#step"
+          data-scoring-editor-input-param="<%= input_id %>" data-scoring-editor-delta-param="<%= delta %>"
+          aria-label="Sumar <%= delta %> a <%= label %>">+</button>
+</div>
