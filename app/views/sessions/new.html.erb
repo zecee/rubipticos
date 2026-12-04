@@ -1,14 +1,26 @@
 <% content_for :title, "Iniciar sesión" %>
+<% field_errors = @field_errors || {} %>
 
-<%= form_with url: session_path, class: "admin-auth__form" do |form| %>
-  <div class="admin-auth__field">
+<%= form_with url: session_path, class: "admin-auth__form", html: { novalidate: true } do |form| %>
+  <div class="<%= class_names("admin-auth__field", "admin-auth__field--invalid" => field_errors.key?(:email_address)) %>">
     <%= form.label :email_address, "Email" %>
-    <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username", value: params[:email_address] %>
+    <%= form.email_field :email_address, required: true, autofocus: true, autocomplete: "username",
+                         value: params[:email_address],
+                         aria: { invalid: (true if field_errors.key?(:email_address)),
+                                 describedby: ("email_address-error" if field_errors[:email_address]) } %>
+    <% if field_errors[:email_address] %>
+      <p id="email_address-error" class="admin-auth__error"><%= field_errors[:email_address] %></p>
+    <% end %>
   </div>
 
-  <div class="admin-auth__field">
+  <div class="<%= class_names("admin-auth__field", "admin-auth__field--invalid" => field_errors.key?(:password)) %>">
     <%= form.label :password, "Contraseña" %>
-    <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72 %>
+    <%= form.password_field :password, required: true, autocomplete: "current-password", maxlength: 72,
+                            aria: { invalid: (true if field_errors.key?(:password)),
+                                    describedby: ("password-error" if field_errors[:password]) } %>
+    <% if field_errors[:password] %>
+      <p id="password-error" class="admin-auth__error"><%= field_errors[:password] %></p>
+    <% end %>
   </div>
 
   <%= form.submit "Ingresar", class: "admin-auth__submit" %>
