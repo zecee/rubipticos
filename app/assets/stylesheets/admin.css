@@ -58,7 +58,10 @@
 .admin-sidebar__me strong { color: var(--admin-side-ink); }
 .admin-sidebar__me form { margin: .4rem 0 0; display: block; }
 .admin-sidebar__logout { background: none; border: 0; padding: 0; color: var(--admin-side-ink); text-decoration: underline; font: inherit; cursor: pointer; }
+<<<<<<< HEAD
 .admin .admin-sidebar__link { color: var(--admin-side-ink); text-decoration: underline; margin-top: .4rem; }
+=======
+>>>>>>> main
 
 /* Barra superior: solo en el celular */
 .admin-topbar { display: none; }

@@ -3,6 +3,7 @@
 <section class="admin-card admin-card--narrow">
   <%= render "form", user: @user %>
 </section>
+<<<<<<< HEAD
 
 <% unless @user == current_user %>
   <%= render "admin/shared/card", title: "Restablecer contraseña", modifier: "narrow" do %>
@@ -15,3 +16,5 @@
                   form: { data: { turbo_confirm: "¿Restablecer la contraseña de #{@user.email_address}? La actual dejará de funcionar." } } %>
   <% end %>
 <% end %>
+=======
+>>>>>>> main
