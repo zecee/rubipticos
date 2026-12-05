@@ -1,0 +1,17 @@
+<% content_for :title, "No encontrado" %>
+<%= tag.div class: ("admin" unless request.path.start_with?("/admin")) do %>
+  <section class="admin-forbidden" aria-labelledby="not-found-title">
+    <p class="admin-answer" aria-hidden="true">
+      <span class="admin-answer__word">
+        <span class="admin-answer__cell">4</span><span class="admin-answer__cell">0</span><span class="admin-answer__cell">4</span>
+      </span>
+    </p>
+    <h1 id="not-found-title">Esta casilla no existe</h1>
+    <p>La página que buscás no está o cambió de lugar.</p>
+    <div class="admin-forbidden__actions">
+      <%= link_to request.path.start_with?("/admin") ? "Ir al panel" : "Ir al inicio",
+                  request.path.start_with?("/admin") ? admin_root_path : root_path,
+                  class: "admin-button" %>
+    </div>
+  </section>
+<% end %>
