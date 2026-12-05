@@ -36,7 +36,11 @@ Rails.application.routes.draw do
         patch :reset_password
       end
     end
+    match "*path", to: "errors#not_found", via: :all
   end
+
+  match "*path", to: "errors#not_found", via: :all,
+      constraints: ->(req) { !req.path.start_with?("/rails/") }
 
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
