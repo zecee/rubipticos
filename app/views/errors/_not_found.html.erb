@@ -1,0 +1,15 @@
+<%# locals: (home_path: nil, home_label: nil) -%>
+<section class="admin-forbidden" aria-labelledby="not-found-title">
+  <p class="admin-answer" aria-hidden="true">
+    <span class="admin-answer__word">
+      <span class="admin-answer__cell">4</span><span class="admin-answer__cell">0</span><span class="admin-answer__cell">4</span>
+    </span>
+  </p>
+  <h1 id="not-found-title">Esta casilla no existe</h1>
+  <p>La página que buscás no está o cambió de lugar.</p>
+  <% if home_path.present? %>
+    <div class="admin-forbidden__actions">
+      <%= link_to home_label, home_path, class: "admin-button" %>
+    </div>
+  <% end %>
+</section>
