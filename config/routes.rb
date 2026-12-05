@@ -36,6 +36,7 @@ Rails.application.routes.draw do
         patch :reset_password
       end
     end
+    match "*path", to: "errors#not_found", via: :all
   end
 
   match "*path", to: "errors#not_found", via: :all,
