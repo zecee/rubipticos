@@ -3,8 +3,9 @@ module Admin
     PER_PAGE = 20
 
     def index
-      @players = Player.includes(:solved_games).order(:name_key).paginate(page: current_page, per_page: PER_PAGE)
       @leaderboard_reset_at = AppSetting.instance.leaderboard_reset_at
+      @players = Player.includes(:solved_games).ranked(since: @leaderboard_reset_at)
+                       .paginate(page: current_page, per_page: PER_PAGE)
     end
 
     def block

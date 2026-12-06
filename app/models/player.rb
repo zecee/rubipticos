@@ -9,6 +9,14 @@ class Player < ApplicationRecord
   scope :blocked, -> { where.not(blocked_at: nil) }
   scope :unblocked, -> { where(blocked_at: nil) }
 
+  # Ordena por puntaje (mismo criterio que total_points) de mayor a menor; empata por nombre.
+  scope :ranked, lambda { |since: nil|
+    solved = Game.where.not(solved_at: nil).where(Game.arel_table[:player_id].eq(arel_table[:id]))
+    solved = solved.where(solved_at: since..) if since
+    score = Arel.sql("(#{solved.select('COALESCE(SUM(games.points), 0)').to_sql})")
+    order(score.desc, :name_key)
+  }
+
   attr_reader :identity_token
 
   normalizes :name, with: ->(name) { name.gsub(/\A\p{Space}+|\p{Space}+\z/, "") }

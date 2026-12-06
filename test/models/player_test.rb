@@ -198,6 +198,19 @@ class PlayerTest < ActiveSupport::TestCase
     assert_equal 3, player.games.count
   end
 
+  test "ranked orders by points descending, counting only games solved since the reset" do
+    veteran = player_with_solved_days(3, 2, 1, 0)
+    newcomer = Player.create!(name: "Nuevo")
+    newcomer.games.create!(cryptic: cryptics(:easy)).start!.answer!(answer: "SECRETO")
+    newcomer.games.create!(cryptic: cryptics(:medium)).start!.answer!(answer: "TORO")
+    idle = Player.create!(name: "Abel")
+    idle.games.create!(cryptic: cryptics(:easy)).start!
+    empty = Player.create!(name: "Zoe")
+
+    assert_equal [ veteran, newcomer, idle, empty ], Player.ranked.to_a
+    assert_equal [ newcomer, idle, veteran, empty ], Player.ranked(since: today.tomorrow.in_time_zone).to_a
+  end
+
   private
 
   def today

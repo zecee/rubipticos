@@ -44,6 +44,18 @@ module Admin
       end
     end
 
+    test "index lists players by score from highest to lowest" do
+      leader = Player.create!(name: "Zulema")
+      leader.games.create!(cryptic: cryptics(:medium)).start!.answer!(answer: "TORO")
+      runner_up = Player.create!(name: "Mario")
+      runner_up.games.create!(cryptic: cryptics(:easy)).start!.answer!(answer: "SECRETO")
+
+      get admin_players_path
+
+      rows = css_select(".admin-table tbody tr").map { |row| row["id"] }
+      assert_equal [ dom_id(leader), dom_id(runner_up), dom_id(@player) ], rows
+    end
+
     test "block and reset buttons ask for confirmation" do
       get admin_players_path
 
