@@ -83,7 +83,7 @@ class GameAnswersTest < ActionDispatch::IntegrationTest
         assert_select "h1", text: "Se agotaron los intentos"
         assert_includes response.body, @game.cryptic.answer
         assert_includes response.body, @game.cryptic.explanation
-        assert_includes response.body, "Puntos: 0"
+        assert_select ".result__score strong", text: "0"
       end
     end
     assert_equal "failed", @game.reload.status
@@ -102,7 +102,7 @@ class GameAnswersTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select "h1", text: "Te rendiste"
     assert_includes response.body, next_game.cryptic.answer
-    assert_includes response.body, "Puntos: 0"
+    assert_select ".result__score strong", text: "0"
     assert_equal 0, next_game.reload.attempts_count
     assert_nil next_game.solved_at
     assert_equal 0, next_game.points

@@ -1,9 +1,13 @@
 <% content_for :body_class, "public-site" %>
 
+<% content_for :head do %>
+  <%= javascript_include_tag "theme", "data-turbo-track": "reload" %>
+<% end %>
+
 <% content_for :header do %>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <header class="site-header">
-    <div class="site-header__inner">
+    <div class="site-header__inner" data-controller="theme" data-action="storage@window->theme#restore">
       <%= link_to root_path, class: "brand", aria: { label: "Rubípticos · Inicio" } do %>
         <%= image_tag "ruby-mark.svg", width: 36, height: 36, alt: "" %>
         <span>Rubípticos<span class="brand__dot">.</span></span>
@@ -19,6 +23,10 @@
         <% else %>
           <%= link_to "Elegir nombre", new_player_path, class: "site-nav__player", aria: { current: controller_name == "players" ? "page" : nil } %>
         <% end %>
+        <button type="button" class="theme-toggle" aria-label="Modo oscuro" aria-pressed="false"
+                title="Activar modo oscuro" data-theme-target="button" data-action="theme#toggle" hidden>
+          <span data-theme-target="icon" aria-hidden="true">☾</span>
+        </button>
       </nav>
     </div>
   </header>

@@ -8,6 +8,8 @@ class PublicPagesTest < ActionDispatch::IntegrationTest
       assert_select "nav a[href=?]", instructions_path, text: "Cómo se juega"
       assert_select "a[href='#contenido']", text: "Saltar al contenido"
       assert_select "main#contenido", count: 1
+      assert_select "[data-controller=theme] button.theme-toggle[type=button][aria-label='Modo oscuro'][data-action='theme#toggle']"
+      assert_select "head script[src*='/theme-'][data-turbo-track=reload]"
       assert_predicate cookies[:player_token], :blank?
     end
 
