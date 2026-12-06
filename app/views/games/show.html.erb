@@ -79,7 +79,7 @@
           <p>Intentos utilizados: <%= @game.attempts_count %> de <%= Game::MAX_ATTEMPTS %>.</p>
           <p>Pistas utilizadas: <%= @game.hints_used %> de <%= Game::MAX_HINTS %>.</p>
         </div>
-        <p class="quiet-note">Puntos: <%= @game.points %>.</p>
+        <p class="result__score">Puntos: <strong><%= @game.points %></strong>.</p>
       </section>
       <%= link_to "Nueva partida", new_game_path, class: "button" %>
     </section>
