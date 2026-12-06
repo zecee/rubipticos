@@ -34,7 +34,7 @@
           <% @players.each do |player| %>
             <tr id="<%= dom_id(player) %>">
               <td><%= player.name %></td>
-              <td>—</td>
+              <td><%= player.total_points(since: @leaderboard_reset_at) %></td>
               <td><%= pluralize(player.current_streak, "día", plural: "días") %></td>
               <td>
                 <% if player.blocked? %>
@@ -64,5 +64,3 @@
 <% else %>
   <p class="admin-empty">Todavía no hay jugadores.</p>
 <% end %>
-
-<%= render "admin/shared/pending", items: [ "Puntaje de cada jugador (depende de las reglas de puntaje)." ] %>

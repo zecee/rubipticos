@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_03_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_06_000000) do
   create_table "app_settings", force: :cascade do |t|
     t.string "source_url", null: false
     t.text "welcome_text", null: false
@@ -61,6 +61,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_03_010000) do
     t.integer "attempts_count", default: 0, null: false
     t.datetime "finished_at"
     t.integer "hints_used", default: 0, null: false
+    t.integer "points", default: 0, null: false
     t.index ["cryptic_id"], name: "index_games_on_cryptic_id"
     t.index ["player_id", "cryptic_id"], name: "index_games_on_player_id_and_cryptic_id", unique: true
     t.index ["player_id"], name: "index_games_on_pending_player", unique: true, where: "status IN ('PREPARED', 'IN_PROGRESS')"

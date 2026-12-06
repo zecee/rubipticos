@@ -50,8 +50,9 @@ class Player < ApplicationRecord
 
   # Días consecutivos con al menos un críptico resuelto, terminando hoy o ayer.
   # Si ayer no resolvió nada y hoy todavía tampoco, la racha se perdió.
-  def current_streak(today: Time.zone.today)
+  def current_streak(today: Time.zone.today, include_today: false)
     days = solved_games.map { |game| game.solved_at.in_time_zone.to_date }.to_set
+    days.add(today) if include_today
     day = days.include?(today) ? today : today.yesterday
     streak = 0
     while days.include?(day)
@@ -59,6 +60,10 @@ class Player < ApplicationRecord
       day = day.yesterday
     end
     streak
+  end
+
+  def total_points(since: nil)
+    solved_games.sum { |game| since && game.solved_at < since ? 0 : game.points }
   end
 
   def pending_game

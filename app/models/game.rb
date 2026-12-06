@@ -1,6 +1,7 @@
 class Game < ApplicationRecord
   MAX_ATTEMPTS = 5
   MAX_HINTS = 4
+  MINIMUM_POINTS = 10
 
   class InvalidTransition < StandardError; end
   class InvalidAnswer < StandardError; end
@@ -24,6 +25,10 @@ class Game < ApplicationRecord
   validates :attempts_count, numericality: { only_integer: true, in: 0..MAX_ATTEMPTS }
   validates :hints_used, numericality: { only_integer: true, in: 0..MAX_HINTS }
   validates :hints_used, numericality: { equal_to: 0 }, if: :prepared?
+  validates :points, numericality: {
+    only_integer: true, greater_than_or_equal_to: MINIMUM_POINTS
+  }, if: :solved?
+  validates :points, numericality: { only_integer: true, equal_to: 0 }, unless: :solved?
   validates :started_at, absence: true, if: :prepared?
   validates :started_at, presence: true, unless: :prepared?
   validates :finished_at, presence: true, if: :finished?
@@ -110,7 +115,19 @@ class Game < ApplicationRecord
     self.status = status
     self.finished_at = Time.current
     self.solved_at = finished_at if solved?
+    self.points = solved? ? calculate_points : 0
     save!
+  end
+
+  def calculate_points
+    # A player may have a preloaded history from before this game's resolution.
+    player.solved_games.reset
+    Scoring::Calculate.new(
+      cryptic: cryptic,
+      elapsed_seconds: elapsed_seconds,
+      hints_used: hints_used,
+      streak_days: player.current_streak(today: solved_at.in_time_zone.to_date, include_today: true)
+    ).call
   end
 
   def consistent_timestamps

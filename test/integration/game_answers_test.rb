@@ -45,6 +45,7 @@ class GameAnswersTest < ActionDispatch::IntegrationTest
       assert_equal "solved", @game.reload.status
       assert_equal 2, @game.attempts_count
       assert_equal Time.current, @game.solved_at
+      assert_equal 100, @game.points
       get game_path(@game)
       assert_select "h1", text: "¡Respuesta correcta!"
       assert_includes response.body, @game.cryptic.answer
@@ -53,10 +54,12 @@ class GameAnswersTest < ActionDispatch::IntegrationTest
       assert_select "[data-controller=game-timer]", count: 0
       assert_select "input[name=answer]", count: 0
       assert_select "a[href=?]", new_game_path, text: "Nueva partida"
-      assert_not_includes response.body, "Puntos: 0"
+      assert_select "p", text: "Puntos: 100."
+      puzzle_type_scores(:anagrama).update!(points: 1000)
       travel 1.hour
       get game_path(@game)
       assert_select "time", text: "63 s"
+      assert_select "p", text: "Puntos: 100."
     end
     result = @game.reload.attributes
     post surrender_game_path(@game)
@@ -81,6 +84,7 @@ class GameAnswersTest < ActionDispatch::IntegrationTest
       end
     end
     assert_equal "failed", @game.reload.status
+    assert_equal 0, @game.points
     get new_game_path
     assert_response :success
     assert_no_difference "Game.count" do
@@ -98,6 +102,7 @@ class GameAnswersTest < ActionDispatch::IntegrationTest
     assert_includes response.body, "Puntos: 0"
     assert_equal 0, next_game.reload.attempts_count
     assert_nil next_game.solved_at
+    assert_equal 0, next_game.points
     get new_game_path
     assert_response :success
     get game_path(@game)

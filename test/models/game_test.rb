@@ -156,6 +156,7 @@ class GameTest < ActiveSupport::TestCase
     5.times { failed.answer!(answer: "incorrecta") }
     assert_equal "failed", failed.reload.status
     assert_equal 5, failed.attempts_count
+    assert_equal 0, failed.points
     assert_not_nil failed.finished_at
     assert_nil failed.solved_at
   end
@@ -168,6 +169,7 @@ class GameTest < ActiveSupport::TestCase
     result = @game.reload.attributes
     assert_equal "surrendered", @game.status
     assert_equal 1, @game.attempts_count
+    assert_equal 0, @game.points
     assert_nil @game.solved_at
     assert_not_nil @game.finished_at
     assert_raises(Game::InvalidTransition) { stale.answer!(answer: @game.cryptic.answer) }
@@ -202,7 +204,7 @@ class GameTest < ActiveSupport::TestCase
     assert_not @game.valid?
     @game.reload.solved_at = @game.finished_at
     assert_not @game.valid?
-    @game.reload.assign_attributes(status: :solved, attempts_count: 1, solved_at: @game.finished_at + 1.second)
+    @game.reload.assign_attributes(status: :solved, attempts_count: 1, points: 10, solved_at: @game.finished_at + 1.second)
     assert_not @game.valid?
     @game.solved_at = @game.finished_at
     assert @game.valid?

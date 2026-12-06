@@ -40,9 +40,7 @@
     <p>Tiempo oficial: <time><%= @game.elapsed_seconds %> s</time></p>
     <p>Intentos utilizados: <%= @game.attempts_count %> de <%= Game::MAX_ATTEMPTS %>.</p>
     <p>Pistas utilizadas: <%= @game.hints_used %> de <%= Game::MAX_HINTS %>.</p>
-    <% unless @game.solved? %>
-      <p>Puntos: 0.</p>
-    <% end %>
+    <p>Puntos: <%= @game.points %>.</p>
   </section>
   <%= link_to "Nueva partida", new_game_path, class: "button" %>
 <% end %>

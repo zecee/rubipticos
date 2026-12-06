@@ -47,8 +47,7 @@ if Rails.env.development?
 end
 
 # Partidas de ejemplo para ver las estadísticas de los crípticos en el backend (solo en desarrollo).
-# Todavía no existe el flujo para resolver una partida, así que se insertan directo. Cada partida
-# usa su propio jugador porque un jugador no puede tener dos partidas abiertas a la vez.
+# Cada partida usa su propio jugador porque un jugador no puede tener dos partidas abiertas a la vez.
 if Rails.env.development? && !Player.exists?(name: "Demo 01")
   # external_id => [segundos hasta resolver, o nil si no lo resolvió (o :prepared si no arrancó)]
   demo_games = {
@@ -71,11 +70,18 @@ if Rails.env.development? && !Player.exists?(name: "Demo 01")
     game.merge!(
       if outcome == :prepared
         { status: "PREPARED" }
+      elsif outcome.nil?
+        { status: "IN_PROGRESS", started_at: started_at }
       else
-        { status: "IN_PROGRESS", started_at: started_at, solved_at: outcome && started_at + outcome.seconds }
+        finished_at = started_at + outcome.seconds
+        points = Scoring::Calculate.new(
+          cryptic: cryptic, elapsed_seconds: outcome, hints_used: 0, streak_days: 1
+        ).call
+        { status: "SOLVED", started_at: started_at, solved_at: finished_at, finished_at: finished_at,
+          attempts_count: 1, points: points }
       end
     )
-    Game.insert!(game)
+    Game.create!(game)
   end
   puts "Partidas de ejemplo: #{rows.size}."
 end

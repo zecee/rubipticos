@@ -13,9 +13,34 @@ module Admin
       assert_response :success
       assert_select "tr##{dom_id(@player)}" do
         assert_select "td", text: "Ofensivo"
+        assert_select "td:nth-child(2)", text: "0"
         assert_select "td", text: "0 días"
         assert_select ".admin-pill", text: "Visible"
         assert_select "form[action=?] button", block_admin_player_path(@player), text: "Bloquear"
+      end
+    end
+
+    test "index shows saved points and resetting excludes old scores without changing games or streaks" do
+      freeze_time do
+        first_game = @player.games.create!(cryptic: cryptics(:easy))
+        first_game.start!.answer!(answer: "SECRETO")
+        get admin_players_path
+        assert_select "tr##{dom_id(@player)} td:nth-child(2)", text: "105"
+        travel 1.second
+
+        post reset_leaderboard_admin_players_path
+        follow_redirect!
+        assert_select "tr##{dom_id(@player)}" do
+          assert_select "td:nth-child(2)", text: "0"
+          assert_select "td", text: "1 día"
+        end
+        assert_equal 105, first_game.reload.points
+
+        next_game = @player.games.create!(cryptic: cryptics(:medium))
+        next_game.start!.answer!(answer: "TORO")
+        get admin_players_path
+        assert_select "tr##{dom_id(@player)} td:nth-child(2)", text: "210"
+        assert_equal 315, @player.total_points
       end
     end
 

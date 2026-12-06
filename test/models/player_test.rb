@@ -186,19 +186,31 @@ class PlayerTest < ActiveSupport::TestCase
     assert_equal 0, player.current_streak(today: today)
   end
 
+  test "total points sums stored results and can filter by a reset timestamp" do
+    player = player_with_solved_days(2, 1, 0)
+    other = Player.create!(name: "Otro jugador")
+    other.games.create!(cryptic: cryptics(:easy)).start!.answer!(answer: "SECRETO")
+    since = (today - 1).in_time_zone.change(hour: 12)
+
+    assert_equal 315, player.total_points
+    assert_equal 210, player.total_points(since: since)
+    assert_equal 0, player.total_points(since: today.tomorrow.in_time_zone)
+    assert_equal 3, player.games.count
+  end
+
   private
 
   def today
     Date.new(2026, 11, 25)
   end
 
-  # Resolver partidas todavía no existe: se marca solved_at directo en la base.
   def player_with_solved_days(*days_ago)
     player = Player.create!(name: "Racha")
     days_ago.each_with_index do |days, index|
       cryptic = cryptics(:easy).dup.tap { |copy| copy.update!(external_id: "streak-#{index}") }
-      game = player.games.create!(cryptic: cryptic)
-      game.update_columns(status: "SOLVED", solved_at: (today - days).in_time_zone.change(hour: 12))
+      finished_at = (today - days).in_time_zone.change(hour: 12)
+      player.games.create!(cryptic: cryptic, status: :solved, attempts_count: 1, points: 105,
+        started_at: finished_at - 30.seconds, finished_at: finished_at, solved_at: finished_at)
     end
     player
   end
