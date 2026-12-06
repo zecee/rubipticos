@@ -5,17 +5,16 @@
     <h1 id="blocked-title">Tu nombre está <em>bloqueado.</em></h1>
     <p>
       Un administrador ocultó <strong><%= current_player.name %></strong> de la tabla de posiciones
-      y, mientras siga bloqueado, no podés jugar.
+      y, mientras siga bloqueado, no podés jugar con este jugador.
     </p>
   </header>
   <div class="paper-card identity-card">
     <div class="identity-note identity-note--warning">
-      <p>Si cambiás el nombre, el bloqueo se mantiene hasta que un administrador lo revise.</p>
-      <p>También podés empezar como otro jugador, pero vas a perder el acceso a este.</p>
+      <p>Para seguir jugando tenés que empezar como otro jugador, con un nombre nuevo.</p>
+      <p>Vas a perder el acceso a <strong><%= current_player.name %></strong> y no vas a poder recuperarlo.</p>
     </div>
     <div class="action-row">
-      <%= link_to "Cambiar nombre", edit_player_path, class: "button" %>
-      <%= link_to "Empezar como otro jugador", new_identity_player_path, class: "text-link" %>
+      <%= link_to "Empezar como otro jugador", new_identity_player_path, class: "button" %>
     </div>
   </div>
 </section>
