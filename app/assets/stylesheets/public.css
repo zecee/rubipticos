@@ -194,6 +194,7 @@
 .public-site .identity-note--warning { background: var(--ruby-soft); border-left: 3px solid var(--ruby); color: var(--ruby-dark); }
 .public-site .identity-note--warning p:first-child { margin-top: 0; }
 .public-site .identity-note--warning p + p { margin-top: .75rem; }
+.public-site .identity-note + .action-row { margin-top: 1.5rem; }
 .public-site .identity-switch { margin-top: 2rem; padding: 1.25rem .5rem 0; border-top: 1px solid var(--line); text-align: center; }
 .public-site .identity-switch h2 { font-size: 1.25rem; margin: 0 0 .5rem; }
 .public-site .identity-switch p { color: var(--muted); font-size: .8rem; margin: 0 0 .5rem; }
