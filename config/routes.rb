@@ -13,6 +13,7 @@ Rails.application.routes.draw do
 
   resource :player, only: %i[new create edit update] do
     get :new_identity
+    get :blocked
     post :start_over
   end
 
