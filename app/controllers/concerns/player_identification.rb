@@ -35,7 +35,7 @@ module PlayerIdentification
     cookies.delete(:player_token, path: "/")
     @current_player = nil
   end
-  
+
   def redirect_blocked_player
     redirect_to blocked_player_path, status: :see_other if current_player&.blocked?
   end
