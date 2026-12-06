@@ -1,7 +1,10 @@
-<section aria-labelledby="hints-heading">
-  <h2 id="hints-heading">Pistas</h2>
-  <p>Pistas usadas: <%= game.hints_used %> de <%= Game::MAX_HINTS %>.</p>
-  <p>Cada pista resta 0,20 al factor de pistas del puntaje.</p>
+<section class="hint-panel" aria-labelledby="hints-heading">
+  <div class="hint-panel__header">
+    <h2 id="hints-heading">Un pequeño empujón</h2>
+    <span class="hint-progress" aria-hidden="true"><% Game::MAX_HINTS.times do |index| %><span class="<%= "is-used" if index < game.hints_used %>"></span><% end %></span>
+  </div>
+  <p class="field-help">Pistas usadas: <%= game.hints_used %> de <%= Game::MAX_HINTS %>.</p>
+  <p class="field-help">Cada pista resta 0,20 al factor de pistas del puntaje.</p>
 
   <% if game.hints_used >= 1 %>
     <p><strong>Tipo:</strong> <%= t("cryptic_types.#{game.cryptic.puzzle_type}") %></p>
@@ -18,7 +21,7 @@
   <% end %>
 
   <% if game.hints_available? %>
-    <%= button_to "Pedir siguiente pista", hint_game_path(game), class: "button" %>
+    <%= button_to "Pedir siguiente pista", hint_game_path(game), class: "button button--secondary" %>
   <% elsif game.in_progress? %>
     <p>Ya pediste todas las pistas disponibles.</p>
   <% end %>

@@ -18,9 +18,10 @@ class GameFlowTest < ActionDispatch::IntegrationTest
       register_player
       get new_game_path
       assert_response :success
-      assert_select "option[value=facil]", text: "Fácil"
-      assert_select "option[value=medio]", text: "Medio"
-      assert_select "option[value=avanzado]", text: "Avanzado"
+      assert_select "fieldset legend", text: "Elegí la dificultad"
+      %w[facil medio avanzado].each do |difficulty|
+        assert_select "input[type=radio][name=difficulty][value=?][required]", difficulty
+      end
     end
   end
 

@@ -1,3 +1,12 @@
-<h1>Elegí tu nombre</h1>
-<p>Tu identidad se conservará en este navegador mediante una cookie. Si la borrás, perderás el acceso a este jugador: no hay recuperación ni ingreso por nombre.</p>
-<%= render "form" %>
+<% content_for :title, "Elegí tu nombre · Rubípticos" %>
+<section class="identity-page">
+  <header class="page-heading page-heading--center">
+    <p class="eyebrow">El primer paso es una palabra</p>
+    <h1>¿Cómo te <em>llamamos?</em></h1>
+    <p>Elegí tu nombre y empezá a descubrir.<br>Sin email, sin contraseña. Así de simple.</p>
+  </header>
+  <div class="paper-card identity-card">
+    <%= render "form" %>
+    <aside class="identity-note"><strong>Este navegador es tu llave.</strong><p>Tu identidad se conservará mediante una cookie. Si la borrás, perderás el acceso a este jugador: no hay recuperación ni ingreso por nombre.</p></aside>
+  </div>
+</section>

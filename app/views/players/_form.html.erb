@@ -12,9 +12,9 @@
   </div>
 <% end %>
 
-<%= form_with model: @player, url: player_path do |form| %>
+<%= form_with model: @player, url: player_path, class: "identity-form" do |form| %>
   <%= form.label :name, "Nombre del jugador" %>
-  <p id="name-help">Entre 3 y 20 caracteres. Quitamos los espacios al principio y al final. Las mayúsculas no distinguen nombres.</p>
-  <%= form.text_field :name, required: true, autocomplete: "nickname", aria: { describedby: "name-help" } %>
-  <%= form.submit @player.persisted? ? "Guardar nombre" : "Crear jugador" %>
+  <%= form.text_field :name, required: true, autocomplete: "nickname", placeholder: "Tu próximo alias", aria: { describedby: "name-help" } %>
+  <p id="name-help" class="field-help">Entre 3 y 20 caracteres. Quitamos los espacios al principio y al final. Las mayúsculas no distinguen nombres.</p>
+  <%= form.submit @player.persisted? ? "Guardar nombre" : "Crear jugador", class: "button" %>
 <% end %>

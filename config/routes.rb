@@ -1,5 +1,6 @@
 Rails.application.routes.draw do
   root "pages#home"
+  get "como-se-juega", to: "pages#instructions", as: :instructions
 
   resource :session
 

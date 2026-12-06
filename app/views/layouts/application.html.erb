@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="es">
   <head>
-    <title><%= content_for(:title) || "Rubipticos" %></title>
+    <title><%= content_for(:title) || "Rubípticos · Un giro a las palabras" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Rubipticos">
+    <meta name="application-name" content="Rubípticos">
+    <meta name="theme-color" content="#faf8f3">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -14,22 +15,21 @@
     <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
+    <%= favicon_link_tag "ruby-mark.svg", type: "image/svg+xml" %>
 
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
+  <body class="<%= yield :body_class %>">
     <%= yield :header %>
-    <main>
+    <main id="contenido" tabindex="-1">
       <% flash.each do |type, message| %>
         <p class="flash <%= type %>" role="<%= type == "alert" ? "alert" : "status" %>"><%= message %></p>
       <% end %>
       <%= content_for?(:content) ? yield(:content) : yield %>
     </main>
+    <%= yield :footer %>
   </body>
 </html>

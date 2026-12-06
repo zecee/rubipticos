@@ -1,21 +1,40 @@
+<% content_for :body_class, "public-site" %>
+
 <% content_for :header do %>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <header class="site-header">
-    <%= link_to "Rubípticos", "/", class: "brand" %>
-    <nav aria-label="Navegación principal">
-      <%= link_to "Jugar", new_game_path %>
-      <% if current_player %>
-        <span>Jugador: <strong><%= current_player.name %></strong></span>
-        <%= link_to "Cambiar nombre", edit_player_path %>
-        <%= link_to "Empezar como otro jugador", new_identity_player_path %>
-      <% else %>
-        <%= link_to "Elegir nombre", new_player_path %>
+    <div class="site-header__inner">
+      <%= link_to root_path, class: "brand", aria: { label: "Rubípticos · Inicio" } do %>
+        <%= image_tag "ruby-mark.svg", width: 36, height: 36, alt: "" %>
+        <span>Rubípticos<span class="brand__dot">.</span></span>
       <% end %>
-    </nav>
+      <nav class="site-nav" aria-label="Navegación principal">
+        <%= link_to "Jugar", new_game_path, class: "site-nav__link", aria: { current: controller_name == "games" ? "page" : nil } %>
+        <%= link_to "Cómo se juega", instructions_path, class: "site-nav__link", aria: { current: action_name == "instructions" ? "page" : nil } %>
+        <% if current_player %>
+          <%= link_to edit_player_path, class: "site-nav__player", aria: { current: controller_name == "players" ? "page" : nil } do %>
+            <span class="player-avatar" aria-hidden="true"><%= current_player.name.first.upcase %></span>
+            <strong><%= current_player.name %></strong>
+          <% end %>
+        <% else %>
+          <%= link_to "Elegir nombre", new_player_path, class: "site-nav__player", aria: { current: controller_name == "players" ? "page" : nil } %>
+        <% end %>
+      </nav>
+    </div>
   </header>
 <% end %>
 
 <% content_for :content do %>
   <%= yield %>
+<% end %>
+
+<% content_for :footer do %>
+  <footer class="site-footer">
+    <span class="site-footer__brand">Rubípticos.</span>
+    <p>Las palabras tienen otra vuelta.</p>
+    <%= link_to "Aprendé a encontrarla", instructions_path %>
+    <p class="site-footer__credit">Hecho con amor <span aria-hidden="true">❤️</span> por grupo 3</p>
+  </footer>
 <% end %>
 
 <%= render template: "layouts/application" %>

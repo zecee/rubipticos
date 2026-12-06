@@ -1,9 +1,34 @@
-<h1>Bienvenido a Rubípticos</h1>
-<%= simple_format(@welcome_text) %>
-<% if current_player %>
-  <p>Ya estás identificado como <strong><%= current_player.name %></strong> en este navegador.</p>
-  <%= link_to "Jugar o retomar mi partida", new_game_path, class: "button" %>
-<% else %>
-  <p>Elegí un nombre para crear tu jugador, sin email ni contraseña.</p>
-  <%= link_to "Crear mi jugador", new_player_path, class: "button" %>
-<% end %>
+<section class="home-hero" aria-labelledby="home-title">
+  <div class="home-hero__copy">
+    <p class="eyebrow"><span class="small-diamond" aria-hidden="true"></span> Un juego de palabras. Otra forma de mirar.</p>
+    <h1 id="home-title">Lo que leés no es<br>todo lo que <em>hay.</em></h1>
+    <div class="home-hero__welcome"><%= simple_format(@welcome_text) %></div>
+    <p class="home-hero__description">Una frase, una palabra escondida y ese pequeño momento en el que todo encaja.</p>
+    <div class="action-row">
+      <% if current_player %>
+        <%= link_to "Jugar o retomar mi partida", new_game_path, class: "button" %>
+      <% else %>
+        <%= link_to "Crear mi jugador", new_player_path, class: "button" %>
+      <% end %>
+      <%= link_to "¿Primera vez? Así se juega ↗", instructions_path, class: "text-link" %>
+    </div>
+    <p class="home-hero__note"><%= current_player ? "Qué bueno verte, #{current_player.name}. ¿Le damos otra vuelta?" : "Solo necesitás un nombre y un poco de curiosidad." %></p>
+  </div>
+  <div class="word-art" aria-hidden="true">
+    <span class="word-art__caption">TODO ENCAJA, LETRA A LETRA</span>
+    <div class="word-art__grid">
+      <span class="word-art__cell word-art__cell--blank"></span><span class="word-art__cell">R</span><span class="word-art__cell word-art__cell--blank"></span><span class="word-art__cell word-art__cell--blank"></span><span class="word-art__cell word-art__cell--block"></span>
+      <span class="word-art__cell"><small>1</small>R</span><span class="word-art__cell">U</span><span class="word-art__cell">B</span><span class="word-art__cell word-art__cell--ruby">Í</span><span class="word-art__cell word-art__cell--blank"></span>
+      <span class="word-art__cell word-art__cell--blank"></span><span class="word-art__cell">I</span><span class="word-art__cell word-art__cell--block"></span><span class="word-art__cell word-art__cell--blank"></span><span class="word-art__cell word-art__cell--blank"></span>
+      <span class="word-art__cell word-art__cell--blank"></span><span class="word-art__cell">D</span><span class="word-art__cell word-art__cell--blank"></span><span class="word-art__cell word-art__cell--blank"></span><span class="word-art__cell word-art__cell--block"></span>
+      <span class="word-art__cell word-art__cell--block"></span><span class="word-art__cell">O</span><span class="word-art__cell word-art__cell--blank"></span><span class="word-art__cell word-art__cell--block"></span><span class="word-art__cell word-art__cell--blank"></span>
+    </div>
+    <span class="word-art__annotation">La respuesta estaba ahí.</span>
+  </div>
+</section>
+
+<section class="intro-strip" aria-label="Un juego para descubrir">
+  <div><span class="intro-strip__number">01</span><h2>Leé entre líneas</h2><p>La frase esconde instrucciones.<br>Las palabras son tus piezas.</p></div>
+  <div><span class="intro-strip__number">02</span><h2>Encontrá la vuelta</h2><p>Probá tu respuesta y pedí una pista<br>si necesitás un empujoncito.</p></div>
+  <div><span class="intro-strip__number">03</span><h2>Disfrutá el «¡ah, era eso!»</h2><p>Cada solución trae su explicación.<br>Siempre te llevás algo nuevo.</p></div>
+</section>

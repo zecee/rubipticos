@@ -1,4 +1,8 @@
-<% content_for :title, "No encontrado" %>
-<div class="admin">
-  <%= render "errors/not_found", home_path: root_path, home_label: "Ir al inicio" %>
-</div>
+<% content_for :title, "No encontrado · Rubípticos" %>
+<section class="paper-card not-found-page" aria-labelledby="not-found-title">
+  <p class="not-found-page__tiles" aria-hidden="true"><span>4</span><span>0</span><span>4</span></p>
+  <p class="eyebrow">Nos falta una pieza</p>
+  <h1 id="not-found-title">Esta casilla no existe</h1>
+  <p>La página que buscás no está o cambió de lugar.</p>
+  <%= link_to "Ir al inicio", root_path, class: "button" %>
+</section>

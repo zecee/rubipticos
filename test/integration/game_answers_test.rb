@@ -17,7 +17,10 @@ class GameAnswersTest < ActionDispatch::IntegrationTest
     post start_game_path(@game)
     follow_redirect!
     assert_select "form[action=?][method=post]", answer_game_path(@game)
-    assert_select "label[for=answer]", text: "Tu respuesta"
+    assert_select ".answer-tiles legend", text: "Tu respuesta"
+    assert_select ".answer-tiles input[type=text][required]", count: 7
+    assert_select "input[aria-label='Letra 1 de 7']"
+    assert_select "input[type=hidden][name=answer][value='']"
     assert_select "form[action=?][method=post]", surrender_game_path(@game)
     assert_select "p", text: /Intentos restantes: 5 de 5/
     assert_no_secrets

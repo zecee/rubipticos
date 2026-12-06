@@ -1,4 +1,18 @@
-<h1>Cambiar nombre</h1>
-<p>Seguís siendo el mismo jugador. El cambio conservará tu historial, racha y puntos.</p>
-<%= render "form" %>
-<%= link_to "Cancelar", root_path %>
+<% content_for :title, "Mi jugador · Rubípticos" %>
+<section class="identity-page">
+  <header class="page-heading page-heading--center">
+    <p class="eyebrow">Tu rincón en Rubípticos</p>
+    <h1>Otro nombre.<br>El mismo <em>ingenio.</em></h1>
+    <p>Seguís siendo el mismo jugador. El cambio conservará tu historial, racha y puntos.</p>
+  </header>
+  <div class="paper-card identity-card">
+    <h2>Cambiar nombre</h2>
+    <%= render "form" %>
+    <%= link_to "Cancelar", root_path, class: "text-link" %>
+  </div>
+  <div class="identity-switch">
+    <h2>¿Querés empezar de cero?</h2>
+    <p>Podés crear otro jugador. Perderás el acceso al actual.</p>
+    <%= link_to "Empezar como otro jugador", new_identity_player_path, class: "text-link" %>
+  </div>
+</section>

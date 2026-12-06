@@ -1,10 +1,31 @@
-<h1>Elegí la dificultad</h1>
-<p>Te asignaremos al azar un críptico que todavía no hayas jugado.</p>
-<% if @error %>
-  <p class="errors" role="alert"><%= @error %></p>
-<% end %>
-<%= form_with url: games_path do |form| %>
-  <%= form.label :difficulty, "Dificultad" %>
-  <%= form.select :difficulty, [["Fácil", "facil"], ["Medio", "medio"], ["Avanzado", "avanzado"]], prompt: "Elegí una dificultad" %>
-  <%= form.submit "Asignar críptico" %>
-<% end %>
+<% content_for :title, "Elegí tu desafío · Rubípticos" %>
+<section class="game-selection" aria-labelledby="difficulty-title">
+  <header class="page-heading page-heading--center">
+    <p class="eyebrow">Un ratito para pensar distinto</p>
+    <h1 id="difficulty-title">Elegí tu próximo <em>desafío.</em></h1>
+    <p>Te asignaremos al azar un críptico que todavía no hayas jugado.</p>
+  </header>
+  <% if @error %>
+    <p class="errors" role="alert"><%= @error %></p>
+  <% end %>
+  <%= form_with url: games_path, class: "difficulty-form" do |form| %>
+    <fieldset class="difficulty-options">
+      <legend class="visually-hidden">Elegí la dificultad</legend>
+      <% [ ["facil", "Fácil", "Para entrar en juego", "Una buena puerta de entrada. Seguí las palabras y dejate sorprender.", "I"],
+           ["medio", "Medio", "Una vuelta más", "Un poco más de ingenio para conectar las piezas. ¿Te animás?", "II"],
+           ["avanzado", "Avanzado", "Para mentes inquietas", "Más capas, más giros y una gran satisfacción cuando todo encaja.", "III"] ].each do |value, label, subtitle, description, level| %>
+        <label class="difficulty-card">
+          <%= form.radio_button :difficulty, value, required: true %>
+          <span class="difficulty-card__content">
+            <span class="difficulty-card__top"><span class="difficulty-card__level" aria-hidden="true"><%= level %></span><span class="difficulty-card__check" aria-hidden="true"></span></span>
+            <strong class="difficulty-card__title"><%= label %></strong>
+            <span class="difficulty-card__subtitle"><%= subtitle %></span>
+            <span class="difficulty-card__description"><%= description %></span>
+          </span>
+        </label>
+      <% end %>
+    </fieldset>
+    <%= form.submit "Asignar críptico", class: "button" %>
+  <% end %>
+  <p class="quiet-note">El reloj empieza cuando vos presionás Jugar. Tomate tu tiempo.</p>
+</section>

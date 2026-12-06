@@ -1,0 +1,29 @@
+<% content_for :title, "Cómo se juega · Rubípticos" %>
+<article class="instructions-page" aria-labelledby="instructions-title">
+  <header class="page-heading page-heading--center">
+    <p class="eyebrow">Una pequeña guía para grandes descubrimientos</p>
+    <h1 id="instructions-title">Las palabras tienen<br>una segunda <em>lectura.</em></h1>
+    <p>Un críptico es una frase que lleva dos veces a la misma palabra: por su significado y por un juego de letras.</p>
+  </header>
+  <section class="paper-card guide-section">
+    <span class="guide-section__number" aria-hidden="true">01</span>
+    <h2>Buscá las piezas</h2>
+    <p>La <strong>definición</strong> es un sinónimo o descripción de la respuesta y está al principio o al final. El <strong>indicador</strong> dice qué operación hacer. El <strong>material</strong> son las letras o palabras sobre las que trabajás.</p>
+    <p>El número entre paréntesis indica cuántas letras tiene la respuesta. Probá sinónimos, reordená letras o leé al revés: cuando las dos lecturas coinciden, encontraste la palabra.</p>
+  </section>
+  <section class="paper-card guide-section">
+    <span class="guide-section__number" aria-hidden="true">02</span>
+    <h2>Elegí tu desafío y dale a Jugar</h2>
+    <p>Hay tres dificultades: Fácil, Medio y Avanzado. Te toca un críptico que todavía no hayas jugado. El reloj arranca recién al presionar <strong>Jugar</strong>.</p>
+    <p>Tenés hasta <strong>5 intentos</strong> y no hay límite de tiempo. Podés escribir con o sin tildes y mayúsculas; los espacios y signos no importan. La Ñ se distingue de la N.</p>
+    <p>Si cerrás la pestaña, el reloj sigue. Volvé a Jugar para retomar la misma partida. Cada críptico se juega una sola vez por jugador.</p>
+  </section>
+  <section class="paper-card guide-section">
+    <span class="guide-section__number" aria-hidden="true">03</span>
+    <h2>Si te trabás, pedí una pista</h2>
+    <p>Las cuatro pistas se revelan en este orden:</p>
+    <ol class="guide-hints"><li><strong>Tipo.</strong> Qué juego de palabras hay detrás.</li><li><strong>Definición.</strong> La parte que describe la respuesta.</li><li><strong>Indicador y material.</strong> La operación y sus piezas.</li><li><strong>Ayuda.</strong> Un último empujoncito.</li></ol>
+    <p>Cada pista resta 0,20 al factor de pistas del puntaje. Si preferís rendirte, vas a ver la respuesta y la explicación, y sumarás 0 puntos.</p>
+  </section>
+  <div class="guide-cta"><p>La mejor forma de entenderlo es probar.</p><%= link_to "Vamos a jugar", new_game_path, class: "button" %></div>
+</article>
