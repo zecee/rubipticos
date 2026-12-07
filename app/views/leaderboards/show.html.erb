@@ -1,0 +1,84 @@
+<% content_for :title, "Tabla de posiciones · Rubípticos" %>
+<%= turbo_frame_tag "leaderboard", class: "leaderboard-page", role: "region",
+      aria: { labelledby: "leaderboard-title" }, data: { turbo_action: "advance" } do %>
+  <header class="page-heading page-heading--center">
+    <p class="eyebrow">Cada palabra suma</p>
+    <h1 id="leaderboard-title">Tabla de <em>posiciones.</em></h1>
+    <p>Un desafío compartido. Encontrá tu lugar y seguí sumando.</p>
+  </header>
+
+  <nav class="leaderboard-tabs" aria-label="Período de la tabla">
+    <% { "weekly" => "Esta semana", "historical" => "Histórico", "streaks" => "Mejores rachas" }.each do |period, label| %>
+      <%= link_to label, leaderboard_path(period: period, difficulty: (period == "streaks" ? nil : @leaderboard.difficulty)),
+            aria: { current: @leaderboard.period == period ? "page" : nil } %>
+    <% end %>
+  </nav>
+
+  <% unless @leaderboard.period == "streaks" %>
+    <%= form_with url: leaderboard_path, method: :get, class: "leaderboard-filters",
+          data: { controller: "auto-submit", action: "change->auto-submit#submit" } do |form| %>
+      <%= form.hidden_field :period, value: @leaderboard.period %>
+      <%= form.label :difficulty, "Dificultad" %>
+      <%= form.select :difficulty, [["Todas", ""]] + Cryptic::DIFFICULTY_LABELS.map { |value, label| [label, value] },
+            selected: @leaderboard.difficulty.to_s %>
+    <% end %>
+  <% end %>
+
+  <p id="leaderboard-order" class="field-help leaderboard-note">
+    <% if @leaderboard.period == "streaks" %>
+      Orden por racha activa; en caso de empate, por puntos y menor tiempo promedio.
+      La insignia muestra tu mejor racha histórica.
+    <% else %>
+      Orden por puntos y, en caso de empate, por menor tiempo promedio.
+      <% if @leaderboard.period == "weekly" %>
+        La semana empieza el lunes a las 00:00, hora de Argentina.
+      <% end %>
+    <% end %>
+    <% if @leaderboard.reset_at %>
+      Los puntos y las estadísticas cuentan desde el último reinicio:
+      <%= l(@leaderboard.reset_at, format: "%d/%m/%Y %H:%M") %>.
+    <% end %>
+  </p>
+
+  <div class="leaderboard-results">
+    <div class="leaderboard-loading" role="status">
+      <span class="leaderboard-spinner" aria-hidden="true"></span>
+      <span>Cargando resultados…</span>
+    </div>
+    <% if @leaderboard.rows.any? %>
+      <div class="paper-card leaderboard-table-wrap" role="region" aria-label="Tabla de posiciones" tabindex="0">
+        <table class="leaderboard-table" aria-describedby="leaderboard-order">
+          <caption class="visually-hidden">Top <%= Leaderboards::BuildService::LIMIT %> y tu posición</caption>
+          <thead>
+            <tr>
+              <th scope="col">Posición</th>
+              <th scope="col">Nombre</th>
+              <th scope="col">Puntos</th>
+              <th scope="col">Resueltos</th>
+              <th scope="col">Tiempo promedio</th>
+              <th scope="col">Sin pistas</th>
+              <th scope="col">Racha actual</th>
+              <th scope="col">Mejor racha</th>
+            </tr>
+          </thead>
+          <tbody>
+            <%= render partial: "row", collection: @leaderboard.rows, as: :row %>
+          </tbody>
+          <% if @leaderboard.current_player_row %>
+            <tfoot>
+              <tr class="leaderboard-own-label"><td colspan="8">Tu posición fuera del top <%= Leaderboards::BuildService::LIMIT %></td></tr>
+              <%= render "row", row: @leaderboard.current_player_row %>
+            </tfoot>
+          <% end %>
+        </table>
+      </div>
+      <p class="quiet-note">El tiempo y el porcentaje consideran las partidas resueltas del filtro.<br>Las rachas usan todo el historial, sin importar dificultad o reinicios.</p>
+    <% else %>
+      <div class="paper-card leaderboard-empty">
+        <h2>La primera posición te espera</h2>
+        <p>Todavía no hay jugadores para mostrar.</p>
+        <%= link_to "Vamos a jugar", new_game_path, class: "button", data: { turbo_frame: "_top" } %>
+      </div>
+    <% end %>
+  </div>
+<% end %>

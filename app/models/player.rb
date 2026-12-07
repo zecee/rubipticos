@@ -2,6 +2,7 @@ require "digest"
 
 class Player < ApplicationRecord
   NAME_LENGTH = 3..20
+  StreakStats = Data.define(:current, :best)
 
   has_many :games, dependent: :restrict_with_exception
   has_many :solved_games, -> { where.not(solved_at: nil) }, class_name: "Game", inverse_of: :player
@@ -59,19 +60,46 @@ class Player < ApplicationRecord
   # Días consecutivos con al menos un críptico resuelto, terminando hoy o ayer.
   # Si ayer no resolvió nada y hoy todavía tampoco, la racha se perdió.
   def current_streak(today: Time.zone.today, include_today: false)
-    days = solved_games.map { |game| game.solved_at.in_time_zone.to_date }.to_set
-    days.add(today) if include_today
-    day = days.include?(today) ? today : today.yesterday
-    streak = 0
-    while days.include?(day)
-      streak += 1
-      day = day.yesterday
+    dates = solved_dates
+    dates << today if include_today
+    self.class.streak_stats(dates: dates, today: today).current
+  end
+
+  def best_streak(today: Time.zone.today)
+    self.class.streak_stats(dates: solved_dates, today: today).best
+  end
+
+  # Shared by an individual player's streak and batched leaderboard histories.
+  def self.streak_stats(dates:, today: Time.zone.today)
+    days = dates.select { |date| date <= today }.uniq.sort
+    streaks = days.slice_when { |previous, current| current != previous.next_day }.to_a
+    latest_streak = streaks.last || []
+    active = latest_streak.last.in?([ today, today.yesterday ])
+
+    StreakStats.new(
+      current: active ? latest_streak.size : 0,
+      best: streaks.map(&:size).max || 0
+    )
+  end
+
+  def self.streaks_for(player_ids:, now: Time.current)
+    now = now.in_time_zone
+    dates_by_player = Game.solved.resolved_until(now).where(player_id: player_ids)
+      .pluck(:player_id, :solved_at)
+      .group_by(&:first)
+      .transform_values do |resolutions|
+        resolutions.map { |_, solved_at| solved_at.in_time_zone.to_date }
+      end
+
+    player_ids.index_with do |player_id|
+      streak_stats(dates: dates_by_player.fetch(player_id, []), today: now.to_date)
     end
-    streak
   end
 
   def total_points(since: nil)
-    solved_games.sum { |game| since && game.solved_at < since ? 0 : game.points }
+    games = solved_games.to_a
+    games = games.select { |game| game.solved_at >= since } if since
+    games.sum(&:points)
   end
 
   def pending_game
@@ -90,6 +118,10 @@ class Player < ApplicationRecord
   end
 
   private
+
+  def solved_dates
+    solved_games.pluck(:solved_at).map { |solved_at| solved_at.in_time_zone.to_date }
+  end
 
   def set_name_key
     self.name_key = name&.downcase(:fold)

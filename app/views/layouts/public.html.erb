@@ -14,6 +14,7 @@
       <% end %>
       <nav class="site-nav" aria-label="Navegación principal">
         <%= link_to "Jugar", new_game_path, class: "site-nav__link", aria: { current: controller_name == "games" ? "page" : nil } %>
+        <%= link_to "Tabla de posiciones", leaderboard_path, class: "site-nav__link", aria: { current: controller_name == "leaderboards" ? "page" : nil } %>
         <%= link_to "Cómo se juega", instructions_path, class: "site-nav__link", aria: { current: action_name == "instructions" ? "page" : nil } %>
         <% if current_player %>
           <%= link_to edit_player_path, class: "site-nav__player", aria: { current: controller_name == "players" ? "page" : nil } do %>

@@ -211,6 +211,43 @@ class PlayerTest < ActiveSupport::TestCase
     assert_equal [ newcomer, idle, veteran, empty ], Player.ranked(since: today.tomorrow.in_time_zone).to_a
   end
 
+  test "best streak remembers the longest run even when the current run is shorter" do
+    player = player_with_solved_days(0, 1, 3, 4, 5, 6)
+
+    assert_equal 2, player.current_streak(today: today)
+    assert_equal 4, player.best_streak(today: today)
+  end
+
+  test "best streak survives expiration and repeated solves count a day only once" do
+    player = player_with_solved_days(2, 2, 3, 4)
+
+    assert_equal 0, player.current_streak(today: today)
+    assert_equal 3, player.best_streak(today: today)
+    assert_equal 0, Player.create!(name: "Sin racha").best_streak(today: today)
+  end
+
+  test "streak projection includes today and ignores future dates" do
+    stats = Player.streak_stats(dates: [ today.tomorrow, today, today.yesterday ], today: today)
+
+    assert_equal 2, stats.current
+    assert_equal 2, stats.best
+  end
+
+  test "streaks and points reuse preloaded solved games without additional queries" do
+    player = player_with_solved_days(0, 1, 2)
+    player.solved_games.load
+    queries = []
+    subscriber = ->(event) { queries << event.payload[:sql] if event.payload[:sql].match?(/\ASELECT/i) }
+
+    ActiveSupport::Notifications.subscribed(subscriber, "sql.active_record") do
+      assert_equal 3, player.current_streak(today: today)
+      assert_equal 3, player.best_streak(today: today)
+      assert_equal 210, player.total_points(since: today.yesterday.in_time_zone)
+    end
+
+    assert_empty queries
+  end
+
   private
 
   def today

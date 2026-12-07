@@ -1,0 +1,12 @@
+<%# locals: (row:) -%>
+<% own_row = row.player_id == current_player&.id %>
+<tr id="leaderboard-player-<%= row.player_id %>" class="<%= "leaderboard-current-player" if own_row %>">
+  <td class="leaderboard-position"><%= row.position %></td>
+  <th scope="row" class="leaderboard-name"><%= row.name %><% if own_row %> <span class="leaderboard-you">Vos</span><% end %></th>
+  <td class="leaderboard-points"><%= number_with_delimiter(row.points) %></td>
+  <td><%= row.solved_count %></td>
+  <td><%= leaderboard_time(row.average_seconds) %></td>
+  <td><%= leaderboard_percentage(row.unhinted_percentage) %></td>
+  <td><%= pluralize(row.current_streak, "día", plural: "días") %></td>
+  <td><%= leaderboard_streak_badge(row.best_streak) %></td>
+</tr>

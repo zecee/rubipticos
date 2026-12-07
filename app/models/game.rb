@@ -19,6 +19,11 @@ class Game < ApplicationRecord
   }, validate: true
 
   scope :pending, -> { where(status: %i[prepared in_progress]) }
+  scope :resolved_since, ->(time) { where(solved_at: time..) if time.present? }
+  scope :resolved_until, ->(time) { where(solved_at: ..time) if time.present? }
+  scope :with_difficulty, lambda { |difficulty|
+    joins(:cryptic).merge(Cryptic.with_difficulty(difficulty)) if difficulty.present?
+  }
 
   validates :cryptic_id, uniqueness: { scope: :player_id }
   validates :player_id, uniqueness: { conditions: -> { pending } }, if: -> { prepared? || in_progress? }

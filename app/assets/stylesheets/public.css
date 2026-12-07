@@ -58,11 +58,11 @@ html[data-theme="dark"] .public-site {
 
 /* Masthead and navigation */
 .public-site .site-header { display: block; padding: 0; border-bottom: 1px solid var(--line); }
-.public-site .site-header__inner { max-width: 78rem; min-height: 5.5rem; margin: auto; padding: 1rem 2rem; display: flex; align-items: center; justify-content: space-between; gap: 2rem; }
+.public-site .site-header__inner { max-width: 78rem; min-height: 5.5rem; margin: auto; padding: 1rem 2rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2rem; }
 .public-site .brand { display: inline-flex; align-items: center; gap: .65rem; color: var(--ink); font-family: var(--serif); font-size: 1.9rem; letter-spacing: -.06em; line-height: 1; }
 .public-site .brand img { flex-shrink: 0; }
 .public-site .brand__dot { color: var(--ruby); }
-.public-site .site-nav { gap: 1.75rem; flex-wrap: nowrap; font-size: .875rem; }
+.public-site .site-nav { gap: 1.25rem; flex-wrap: wrap; font-size: .875rem; }
 .public-site .site-nav a { text-decoration: none; }
 .public-site .site-nav__link { padding: .6rem 0; color: var(--muted); border-bottom: 2px solid transparent; }
 .public-site .site-nav__link:hover, .public-site .site-nav__link[aria-current] { color: var(--ruby); border-bottom-color: var(--ruby); }
@@ -242,6 +242,36 @@ html[data-theme="dark"] .public-site {
 .public-site .not-found-page__tiles span { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border: 1px solid var(--line); border-radius: .2rem; background: var(--paper); color: var(--ruby); font: 2rem var(--serif); }
 .public-site .not-found-page .button { margin-top: 1rem; }
 
+/* Public standings share the paper/ruby palette in both themes. */
+.public-site .leaderboard-page { display: block; max-width: 70rem; margin: auto; }
+.public-site .leaderboard-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-bottom: 1.5rem; }
+.public-site .leaderboard-tabs a { padding: .65rem 1.1rem; border: 1px solid var(--line); border-radius: 2rem; color: var(--muted); font-size: .9rem; text-decoration: none; }
+.public-site .leaderboard-tabs a:hover, .public-site .leaderboard-tabs a[aria-current] { color: var(--ruby); border-color: var(--ruby); background: var(--ruby-soft); }
+.public-site .leaderboard-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem; margin: 1.5rem 0; }
+.public-site .leaderboard-filters select { min-height: 2.75rem; border-color: var(--line); color: var(--ink); background: var(--surface); }
+.public-site .leaderboard-note { margin: 0 0 1rem; text-align: center; }
+.public-site .leaderboard-results { position: relative; }
+.public-site .leaderboard-loading { display: none; position: absolute; top: 1.5rem; left: 50%; transform: translateX(-50%); z-index: 1; align-items: center; gap: .65rem; padding: .8rem 1.1rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); color: var(--ruby); font-size: .9rem; white-space: nowrap; box-shadow: 0 4px 16px #0002; }
+.public-site .leaderboard-page[busy] .leaderboard-loading { display: flex; }
+.public-site .leaderboard-page[busy] .leaderboard-results > .paper-card { opacity: .4; pointer-events: none; }
+.public-site .leaderboard-spinner { width: 1.1rem; height: 1.1rem; border: 2px solid var(--line); border-top-color: var(--ruby); border-radius: 50%; animation: leaderboard-spin .8s linear infinite; }
+@keyframes leaderboard-spin { to { transform: rotate(360deg); } }
+.public-site .leaderboard-table-wrap { overflow-x: auto; }
+.public-site .leaderboard-table { width: 100%; border-collapse: collapse; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.public-site .leaderboard-table th, .public-site .leaderboard-table td { padding: 1rem .8rem; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.public-site .leaderboard-table thead th { background: var(--paper); color: var(--muted); font-size: .75rem; font-weight: 500; }
+.public-site .leaderboard-table th:nth-child(2), .public-site .leaderboard-table .leaderboard-name { text-align: left; }
+.public-site .leaderboard-table .leaderboard-name { max-width: 17rem; overflow-wrap: anywhere; white-space: normal; }
+.public-site .leaderboard-position { color: var(--muted); }
+.public-site .leaderboard-points { color: var(--ruby); font-weight: 700; }
+.public-site .leaderboard-current-player { background: var(--ruby-soft); }
+.public-site .leaderboard-you { display: inline-block; margin-left: .3rem; color: var(--ruby); font-size: .7rem; font-weight: 500; }
+.public-site .leaderboard-own-label td { padding: .65rem 1rem; text-align: left; color: var(--muted); background: var(--paper); font-size: .75rem; }
+.public-site .streak-badge { display: inline-block; padding: .2rem .6rem; border: 1px solid var(--ruby); border-radius: 2rem; background: var(--ruby-soft); color: var(--ruby); font-size: .75rem; }
+.public-site .leaderboard-empty { padding: 2.5rem 1.5rem; text-align: center; }
+.public-site .leaderboard-empty h2 { margin-top: 0; font-size: 1.8rem; }
+.public-site .leaderboard-empty p { color: var(--muted); }
+
 /* Keep every paper surface, status and clue highlight readable in dark mode. */
 html[data-theme="dark"] .public-site ::selection { background: #663849; }
 html[data-theme="dark"] .public-site .paper-card { box-shadow: 0 4px 0 #100f12, 0 12px 35px #0003; }
@@ -291,7 +321,7 @@ html[data-theme="dark"] .public-site .identity-note--warning { background: var(-
   .public-site .theme-toggle { position: absolute; top: .6rem; right: 1rem; width: 2.5rem; height: 2.5rem; }
   .public-site .brand { align-self: center; }
   .public-site .brand img { width: 30px; height: 30px; }
-  .public-site .site-nav { display: grid; grid-template-columns: .7fr 1.2fr 1.2fr; gap: .65rem; width: 100%; font-size: .75rem; }
+  .public-site .site-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; width: 100%; font-size: .75rem; }
   .public-site .site-nav__link { display: flex; align-items: center; justify-content: center; min-height: 3rem; text-align: center; white-space: nowrap; }
   .public-site .site-nav__player { justify-content: center; max-width: 100%; min-width: 0; margin: .2rem 0 .5rem; padding: .35rem .6rem; gap: .4rem; }
   .public-site .player-avatar { width: 1.4rem; height: 1.4rem; }
@@ -336,5 +366,6 @@ html[data-theme="dark"] .public-site .identity-note--warning { background: var(-
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .public-site .leaderboard-spinner { animation: none; }
   .public-site *, .public-site *::before, .public-site *::after { transition: none !important; }
 }
