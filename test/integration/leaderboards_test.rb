@@ -40,7 +40,8 @@ class LeaderboardsTest < ActionDispatch::IntegrationTest
       assert_select ".leaderboard-tabs a[aria-current=page]", text: "Histórico"
       assert_select "form[method=get][data-controller=auto-submit][data-action='change->auto-submit#submit']" do
         assert_select "input[type=hidden][name=period][value=historical]"
-        assert_select "select[name=difficulty] option[value=facil][selected]"
+        assert_select "input[type=radio][name=difficulty][value=facil][checked]"
+        assert_select "#difficulty-selection", text: "Fácil"
         assert_select "input[type=submit], button[type=submit]", count: 0
       end
       assert_select "#leaderboard-player-#{easy_player.id} .leaderboard-points", text: "150"
@@ -102,7 +103,7 @@ class LeaderboardsTest < ActionDispatch::IntegrationTest
       assert_select ".streak-badge", text: "1 día"
     end
     assert_select "tfoot", count: 0
-    assert_select "select[name=difficulty] option[selected][value=facil]"
+    assert_select "input[type=radio][name=difficulty][value=facil][checked]"
   end
 
   test "a player outside the top twenty sees their own position at the foot" do
@@ -131,7 +132,8 @@ class LeaderboardsTest < ActionDispatch::IntegrationTest
     get leaderboard_path(period: "invalid", difficulty: "invalid")
     assert_response :success
     assert_select ".leaderboard-tabs a[aria-current=page]", text: "Esta semana"
-    assert_select "select[name=difficulty] option[selected]", text: "Todas"
+    assert_select "input[type=radio][name=difficulty][value=''][checked]"
+    assert_select "#difficulty-selection", text: "Todas"
   end
 
   test "blocked players are absent and names are escaped" do

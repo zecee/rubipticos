@@ -270,7 +270,16 @@ html[data-theme="dark"] .public-site {
 .public-site .leaderboard-tabs a { padding: .65rem 1.1rem; border: 1px solid var(--line); border-radius: 2rem; color: var(--muted); font-size: .9rem; text-decoration: none; }
 .public-site .leaderboard-tabs a:hover, .public-site .leaderboard-tabs a[aria-current] { color: var(--ruby); border-color: var(--ruby); background: var(--ruby-soft); }
 .public-site .leaderboard-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .75rem; margin: 1.5rem 0; }
-.public-site .leaderboard-filters select { min-height: 2.75rem; border-color: var(--line); color: var(--ink); background: var(--surface); }
+.public-site .difficulty-filter-label { font-size: .85rem; font-weight: 600; }
+.public-site .difficulty-picker { position: relative; width: 12rem; max-width: 100%; font-size: 1rem; }
+.public-site .difficulty-picker summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 2.75rem; padding: .6rem .9rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--surface); color: var(--ink); list-style: none; cursor: pointer; }
+.public-site .difficulty-picker summary::-webkit-details-marker { display: none; }
+.public-site .difficulty-picker__chevron { color: var(--ruby); }
+.public-site .difficulty-picker[open] .difficulty-picker__chevron { transform: rotate(180deg); }
+.public-site .difficulty-picker__options { position: absolute; top: calc(100% + .35rem); left: 0; z-index: 3; width: 100%; max-height: 50dvh; overflow-y: auto; margin: 0; padding: .35rem; border: 1px solid var(--line); border-radius: .4rem; background: var(--surface); box-shadow: 0 6px 18px #0002; }
+.public-site .difficulty-picker__option { display: flex; align-items: center; gap: .65rem; min-height: 2.75rem; padding: .5rem .6rem; border-radius: .25rem; color: var(--ink); font-size: 1rem; font-weight: 400; cursor: pointer; }
+.public-site .difficulty-picker__option:hover, .public-site .difficulty-picker__option:focus-within, .public-site .difficulty-picker__option:has(input:checked) { color: var(--ruby); background: var(--ruby-soft); }
+.public-site .difficulty-picker__option input { flex-shrink: 0; width: 1rem; height: 1rem; margin: 0; accent-color: var(--ruby); }
 .public-site .leaderboard-note { margin: 0 0 1rem; text-align: center; }
 .public-site .leaderboard-results { position: relative; }
 .public-site .leaderboard-loading { display: none; position: absolute; top: 1.5rem; left: 50%; transform: translateX(-50%); z-index: 1; align-items: center; gap: .65rem; padding: .8rem 1.1rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); color: var(--ruby); font-size: .9rem; white-space: nowrap; box-shadow: 0 4px 16px #0002; }

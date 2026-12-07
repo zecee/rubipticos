@@ -18,9 +18,23 @@
     <%= form_with url: leaderboard_path, method: :get, class: "leaderboard-filters",
           data: { controller: "auto-submit", action: "change->auto-submit#submit" } do |form| %>
       <%= form.hidden_field :period, value: @leaderboard.period %>
-      <%= form.label :difficulty, "Dificultad" %>
-      <%= form.select :difficulty, [["Todas", ""]] + Cryptic::DIFFICULTY_LABELS.map { |value, label| [label, value] },
-            selected: @leaderboard.difficulty.to_s %>
+      <span id="difficulty-label" class="difficulty-filter-label">Dificultad</span>
+      <details class="difficulty-picker" data-controller="dropdown"
+               data-action="change->dropdown#close click@window->dropdown#dismiss keydown.esc@window->dropdown#close turbo:before-cache@document->dropdown#close">
+        <summary aria-labelledby="difficulty-label difficulty-selection">
+          <span id="difficulty-selection"><%= Cryptic::DIFFICULTY_LABELS.fetch(@leaderboard.difficulty, "Todas") %></span>
+          <span class="difficulty-picker__chevron" aria-hidden="true">▾</span>
+        </summary>
+        <fieldset class="difficulty-picker__options">
+          <legend class="visually-hidden">Dificultad</legend>
+          <% ([["", "Todas"]] + Cryptic::DIFFICULTY_LABELS.to_a).each do |value, label| %>
+            <label class="difficulty-picker__option">
+              <%= form.radio_button :difficulty, value, checked: @leaderboard.difficulty.to_s == value %>
+              <span><%= label %></span>
+            </label>
+          <% end %>
+        </fieldset>
+      </details>
     <% end %>
   <% end %>
 
