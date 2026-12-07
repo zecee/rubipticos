@@ -25,7 +25,7 @@ class Cryptics::SyncTest < ActiveSupport::TestCase
     }.merge(overrides)
   end
 
-  def stub_catalog(entries, version: "v1", source: "Cátedra")
+  def stub_catalog(*entries, version: "v1", source: "Cátedra")
     body = { "version" => version, "fuente" => source, "cripticos" => entries }.to_json
     stub_request(:get, URL).to_return(status: 200, body: body)
   end
@@ -35,7 +35,7 @@ class Cryptics::SyncTest < ActiveSupport::TestCase
   end
 
   test "imports a valid catalog" do
-    stub_catalog([ container_entry, endings_entry ])
+    stub_catalog(container_entry, endings_entry)
 
     run = sync(user: users(:one))
 
@@ -48,7 +48,7 @@ class Cryptics::SyncTest < ActiveSupport::TestCase
   end
 
   test "reports unchanged when the version matches the last completed run" do
-    stub_catalog([ container_entry ])
+    stub_catalog(container_entry)
     sync
 
     assert_no_difference "Cryptic.count" do
@@ -60,9 +60,9 @@ class Cryptics::SyncTest < ActiveSupport::TestCase
   end
 
   test "updates a cryptic that changed in the source" do
-    stub_catalog([ container_entry ])
+    stub_catalog(container_entry)
     sync
-    stub_catalog([ container_entry("ayuda" => "Otra ayuda.") ], version: "v2")
+    stub_catalog(container_entry("ayuda" => "Otra ayuda."), version: "v2")
 
     run = sync
 
@@ -72,7 +72,7 @@ class Cryptics::SyncTest < ActiveSupport::TestCase
 
   test "skips invalid cryptics and reports id and reason" do
     bad = container_entry("id" => "cr-900", "enumeracion" => "(9)")
-    stub_catalog([ container_entry, bad ])
+    stub_catalog(container_entry, bad)
 
     run = sync
 
@@ -83,7 +83,7 @@ class Cryptics::SyncTest < ActiveSupport::TestCase
   end
 
   test "rejects an entry without id" do
-    stub_catalog([ container_entry, container_entry.except("id") ])
+    stub_catalog(container_entry, container_entry.except("id"))
 
     run = sync
 
@@ -92,7 +92,7 @@ class Cryptics::SyncTest < ActiveSupport::TestCase
   end
 
   test "rejects a repeated id and keeps the first occurrence" do
-    stub_catalog([ container_entry, container_entry("respuesta" => "CASA") ])
+    stub_catalog(container_entry, container_entry("respuesta" => "CASA"))
 
     run = sync
 
@@ -102,15 +102,15 @@ class Cryptics::SyncTest < ActiveSupport::TestCase
   end
 
   test "accepts finales material with a connector (cr-021)" do
-    stub_catalog([ endings_entry ])
+    stub_catalog(endings_entry)
 
     assert_equal 0, sync.rejected_count
   end
 
   test "deactivates cryptics missing from the source without deleting them" do
-    stub_catalog([ container_entry, endings_entry ])
+    stub_catalog(container_entry, endings_entry)
     sync
-    stub_catalog([ container_entry ], version: "v2")
+    stub_catalog(container_entry, version: "v2")
 
     run = sync
 
@@ -122,11 +122,11 @@ class Cryptics::SyncTest < ActiveSupport::TestCase
   end
 
   test "reactivates cryptics that were deactivated by the sync" do
-    stub_catalog([ container_entry, endings_entry ])
+    stub_catalog(container_entry, endings_entry)
     sync
-    stub_catalog([ container_entry ], version: "v2")
+    stub_catalog(container_entry, version: "v2")
     sync
-    stub_catalog([ container_entry, endings_entry ], version: "v3")
+    stub_catalog(container_entry, endings_entry, version: "v3")
 
     run = sync
 
@@ -137,10 +137,10 @@ class Cryptics::SyncTest < ActiveSupport::TestCase
   end
 
   test "does not reactivate cryptics deactivated manually" do
-    stub_catalog([ container_entry ])
+    stub_catalog(container_entry)
     sync
     Cryptic.find_by!(external_id: "cr-013").update!(active: false)
-    stub_catalog([ container_entry ], version: "v2")
+    stub_catalog(container_entry, version: "v2")
 
     run = sync
 
@@ -149,29 +149,50 @@ class Cryptics::SyncTest < ActiveSupport::TestCase
   end
 
   test "uses a default source name when the catalog has none" do
-    stub_catalog([ container_entry ], source: nil)
+    stub_catalog(container_entry, source: nil)
 
     assert_equal 0, sync.rejected_count
     assert_equal "Fuente desconocida", Cryptic.find_by!(external_id: "cr-013").source
   end
 
   test "a network failure is recorded as failed and leaves the database untouched" do
-    stub_catalog([ container_entry ])
+    stub_catalog(container_entry)
     sync
     stub_request(:get, URL).to_raise(Errno::ECONNREFUSED)
 
     assert_no_difference "Cryptic.count" do
       error = assert_raises(Cryptics::Sync::FetchError) { sync }
-      assert_match(/no se pudo obtener el catálogo/, error.message)
+      assert_equal "ocurrió un problema de comunicación con la fuente", error.message
     end
+
     assert_equal "failed", SyncRun.order(:id).last.status
     assert Cryptic.all.all?(&:active?)
   end
 
-  test "a timeout is recorded as failed" do
-    stub_request(:get, URL).to_timeout
+  test "a read timeout is recorded as failed with a specific message" do
+    stub_request(:get, URL).to_raise(Net::ReadTimeout)
 
-    assert_raises(Cryptics::Sync::FetchError) { sync }
+    error = assert_raises(Cryptics::Sync::FetchError) { sync }
+
+    assert_equal "se agotó el tiempo de espera al recibir el catálogo", error.message
+    assert_equal "failed", SyncRun.last.status
+  end
+
+  test "an open timeout is recorded as failed with a specific message" do
+    stub_request(:get, URL).to_raise(Net::OpenTimeout)
+
+    error = assert_raises(Cryptics::Sync::FetchError) { sync }
+
+    assert_equal "se agotó el tiempo de espera al conectar con la fuente", error.message
+    assert_equal "failed", SyncRun.last.status
+  end
+
+  test "a DNS failure is recorded as failed with a specific message" do
+    stub_request(:get, URL).to_raise(SocketError)
+
+    error = assert_raises(Cryptics::Sync::FetchError) { sync }
+
+    assert_equal "no se pudo encontrar el servidor de la fuente", error.message
     assert_equal "failed", SyncRun.last.status
   end
 
@@ -179,7 +200,9 @@ class Cryptics::SyncTest < ActiveSupport::TestCase
     stub_request(:get, URL).to_return(status: 500)
 
     error = assert_raises(Cryptics::Sync::FetchError) { sync }
+
     assert_match(/HTTP 500/, error.message)
+    assert_equal "failed", SyncRun.last.status
   end
 
   test "an invalid JSON is recorded as failed" do
@@ -193,13 +216,14 @@ class Cryptics::SyncTest < ActiveSupport::TestCase
     assert_raises(Cryptics::Sync::FetchError) do
       Cryptics::Sync.new(source_url: "no-es-una-url").call
     end
+
     assert_equal "failed", SyncRun.last.status
   end
 
   test "an empty catalog is rejected and does not deactivate anything" do
-    stub_catalog([ container_entry ])
+    stub_catalog(container_entry)
     sync
-    stub_catalog([], version: "v2")
+    stub_catalog(version: "v2")
 
     error = assert_raises(Cryptics::Sync::InvalidPayloadError) { sync }
 
@@ -211,7 +235,7 @@ class Cryptics::SyncTest < ActiveSupport::TestCase
   test "a failed run does not block the next attempt" do
     stub_request(:get, URL).to_raise(Errno::ECONNREFUSED)
     assert_raises(Cryptics::Sync::FetchError) { sync }
-    stub_catalog([ container_entry ])
+    stub_catalog(container_entry)
 
     assert_equal "completed", sync.status
   end
