@@ -60,13 +60,17 @@ class Player < ApplicationRecord
   # Días consecutivos con al menos un críptico resuelto, terminando hoy o ayer.
   # Si ayer no resolvió nada y hoy todavía tampoco, la racha se perdió.
   def current_streak(today: Time.zone.today, include_today: false)
-    dates = solved_dates
-    dates << today if include_today
-    self.class.streak_stats(dates: dates, today: today).current
+    streak_summary(today: today, include_today: include_today).current
   end
 
   def best_streak(today: Time.zone.today)
-    self.class.streak_stats(dates: solved_dates, today: today).best
+    streak_summary(today: today).best
+  end
+
+  def streak_summary(today: Time.zone.today, include_today: false)
+    dates = solved_dates
+    dates << today if include_today
+    self.class.streak_stats(dates: dates, today: today)
   end
 
   # Shared by an individual player's streak and batched leaderboard histories.

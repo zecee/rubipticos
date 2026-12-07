@@ -242,6 +242,23 @@ html[data-theme="dark"] .public-site {
 .public-site .not-found-page__tiles span { display: grid; place-items: center; width: 3.5rem; height: 3.5rem; border: 1px solid var(--line); border-radius: .2rem; background: var(--paper); color: var(--ruby); font: 2rem var(--serif); }
 .public-site .not-found-page .button { margin-top: 1rem; }
 
+/* The player's streak summary. */
+.public-site .streak-page { max-width: 50rem; margin: auto; }
+.public-site .streak-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.public-site .streak-card { padding: 2rem 1.5rem; text-align: center; }
+.public-site .streak-card--current { border-color: var(--ruby); }
+.public-site .streak-card h2 { margin: 0; font-size: 1.4rem; }
+.public-site .streak-card__count { margin: 1rem 0; color: var(--ruby); font: 500 clamp(2.2rem, 6vw, 3rem)/1.2 var(--serif); font-variant-numeric: tabular-nums; }
+.public-site .streak-card__description { margin: 0; color: var(--muted); font-size: .85rem; }
+.public-site .streak-message { margin: 2rem 0; text-align: center; }
+.public-site .streak-message p { color: var(--muted); }
+.public-site .streak-rules { padding: 1.5rem 2rem; }
+.public-site .streak-rules h2 { margin: 0 0 1rem; font-size: 1.5rem; }
+.public-site .streak-rules ul { margin: 0; padding-left: 1.25rem; }
+.public-site .streak-rules li { margin: .5rem 0; }
+.public-site .streak-rules li, .public-site .streak-rules p { color: var(--muted); font-size: .85rem; }
+.public-site .streak-rules p { margin-bottom: 0; }
+
 /* Public standings share the paper/ruby palette in both themes. */
 .public-site .leaderboard-page { display: block; max-width: 70rem; margin: auto; }
 .public-site .leaderboard-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-bottom: 1.5rem; }
@@ -323,7 +340,7 @@ html[data-theme="dark"] .public-site .identity-note--warning { background: var(-
   .public-site .brand img { width: 30px; height: 30px; }
   .public-site .site-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; width: 100%; font-size: .75rem; }
   .public-site .site-nav__link { display: flex; align-items: center; justify-content: center; min-height: 3rem; text-align: center; white-space: nowrap; }
-  .public-site .site-nav__player { justify-content: center; max-width: 100%; min-width: 0; margin: .2rem 0 .5rem; padding: .35rem .6rem; gap: .4rem; }
+  .public-site .site-nav__player { grid-column: 1 / -1; justify-self: center; justify-content: center; max-width: 100%; min-width: 0; margin: .2rem 0 .5rem; padding: .35rem .6rem; gap: .4rem; }
   .public-site .player-avatar { width: 1.4rem; height: 1.4rem; }
   .public-site .eyebrow { font-size: .6rem; letter-spacing: .12em; }
   .public-site .home-hero { grid-template-columns: 1fr; gap: 1.75rem; padding: .75rem 0 2rem; }
@@ -360,6 +377,8 @@ html[data-theme="dark"] .public-site .identity-note--warning { background: var(-
   .public-site .prepared-game__rules { gap: .5rem 1rem; }
   .public-site .result__explanation { padding: 1rem; }
   .public-site .identity-card, .public-site .guide-section { padding: 1.5rem; }
+  .public-site .streak-cards { grid-template-columns: minmax(0, 1fr); }
+  .public-site .streak-card, .public-site .streak-rules { padding: 1.5rem; }
   .public-site .site-footer { width: calc(100% - 2rem); flex-wrap: wrap; gap: .5rem 1rem; padding: 1.25rem 0; }
   .public-site .site-footer a { margin-left: 0; flex-basis: 100%; }
   .public-site .quiet-note br { display: none; }

@@ -233,6 +233,21 @@ class PlayerTest < ActiveSupport::TestCase
     assert_equal 2, stats.best
   end
 
+  test "streak summary obtains current and best streak with one date query" do
+    player = player_with_solved_days(0, 1, 3, 4, 5)
+    queries = []
+    summary = nil
+    subscriber = ->(event) { queries << event.payload[:sql] if event.payload[:sql].match?(/\ASELECT/i) }
+
+    ActiveSupport::Notifications.subscribed(subscriber, "sql.active_record") do
+      summary = player.streak_summary(today: today)
+    end
+
+    assert_equal 2, summary.current
+    assert_equal 3, summary.best
+    assert_equal 1, queries.size
+  end
+
   test "streaks and points reuse preloaded solved games without additional queries" do
     player = player_with_solved_days(0, 1, 2)
     player.solved_games.load
@@ -240,6 +255,7 @@ class PlayerTest < ActiveSupport::TestCase
     subscriber = ->(event) { queries << event.payload[:sql] if event.payload[:sql].match?(/\ASELECT/i) }
 
     ActiveSupport::Notifications.subscribed(subscriber, "sql.active_record") do
+      assert_equal Player::StreakStats.new(current: 3, best: 3), player.streak_summary(today: today)
       assert_equal 3, player.current_streak(today: today)
       assert_equal 3, player.best_streak(today: today)
       assert_equal 210, player.total_points(since: today.yesterday.in_time_zone)

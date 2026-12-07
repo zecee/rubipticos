@@ -1,0 +1,47 @@
+<% content_for :title, "Mi racha · Rubípticos" %>
+<% content_for :head do %>
+  <meta name="turbo-cache-control" content="no-cache">
+<% end %>
+
+<section class="streak-page" aria-labelledby="streak-title">
+  <header class="page-heading page-heading--center">
+    <p class="eyebrow">Cada día cuenta</p>
+    <h1 id="streak-title">Mi <em>racha.</em></h1>
+    <p>Un críptico por día. Una pequeña costumbre que suma.</p>
+  </header>
+
+  <div class="streak-cards">
+    <section id="current-streak" class="paper-card streak-card streak-card--current" aria-labelledby="current-streak-title">
+      <h2 id="current-streak-title">Racha actual</h2>
+      <p class="streak-card__count"><%= pluralize(@streak.current, "día", plural: "días") %></p>
+      <p class="streak-card__description">Días consecutivos resolviendo crípticos.</p>
+    </section>
+    <section id="best-streak" class="paper-card streak-card" aria-labelledby="best-streak-title">
+      <h2 id="best-streak-title">Mejor racha</h2>
+      <p class="streak-card__count"><%= pluralize(@streak.best, "día", plural: "días") %></p>
+      <p class="streak-card__description">Tu récord se conserva aunque la racha se corte.</p>
+    </section>
+  </div>
+
+  <div class="streak-message">
+    <% if @streak.best.zero? %>
+      <p>Tu primera racha empieza con un críptico.</p>
+    <% elsif @streak.current.zero? %>
+      <p>Hoy podés empezar una nueva. Tu mejor marca se conserva.</p>
+    <% else %>
+      <p>Seguí resolviendo para mantenerla.</p>
+    <% end %>
+    <%= link_to "Jugar o retomar partida", new_game_path, class: "button" %>
+  </div>
+
+  <section class="paper-card streak-rules" aria-labelledby="streak-rules-title">
+    <h2 id="streak-rules-title">Cómo se mantiene</h2>
+    <ul>
+      <li>Resolver al menos un críptico en el día suma un día a tu racha.</li>
+      <li>Resolver varios el mismo día no suma días extra.</li>
+      <li>Rendirse o agotar los intentos no cuenta como resolución.</li>
+      <li>Si pasa un día completo sin resolver, la racha actual se corta; tu mejor marca se conserva.</li>
+    </ul>
+    <p>Los días se cuentan según la hora de Argentina, sin importar la dificultad. Reiniciar la tabla de posiciones no borra tus rachas.</p>
+  </section>
+</section>
