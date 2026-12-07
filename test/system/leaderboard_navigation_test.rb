@@ -71,7 +71,7 @@ class LeaderboardNavigationTest < ApplicationSystemTestCase
     assert_filters "period" => "historical", "difficulty" => "facil"
   end
 
-  test "blocking the identified player during frame navigation opens the blocked page" do
+  test "blocking the identified player during frame navigation keeps the leaderboard usable" do
     visit new_player_path
     fill_in "Nombre del jugador", with: "Bloqueable"
     click_button "Crear jugador"
@@ -82,8 +82,10 @@ class LeaderboardNavigationTest < ApplicationSystemTestCase
 
     choose_difficulty "Fácil"
 
-    assert_current_path blocked_player_path
-    assert_selector "h1#blocked-title", text: "Tu nombre está bloqueado."
+    assert_selector "#difficulty-selection", text: "Fácil", exact_text: true
+    assert_no_selector ".leaderboard-current-player"
+    assert_current_path leaderboard_path, ignore_query: true
+    assert_filters "period" => "weekly", "difficulty" => "facil"
   end
 
   test "mobile difficulty options stay anchored to their field and apply the selected value" do
