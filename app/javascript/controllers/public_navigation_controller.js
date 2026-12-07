@@ -19,7 +19,10 @@ export default class extends Controller {
   toggle() {
     const open = !this.element.classList.contains("navigation-open")
     this.setOpen(open)
-    if (open) this.panelTarget.querySelector("a")?.focus()
+    if (open) {
+      this.panelTarget.querySelector("a")?.focus()
+      this.refreshStreak()
+    }
   }
 
   close(event) {
@@ -34,6 +37,19 @@ export default class extends Controller {
 
   dismiss(event) {
     if (!this.element.contains(event.target)) this.close()
+  }
+
+  refreshStreak() {
+    if (!this.mobile.matches) return
+
+    const frame = this.panelTarget.querySelector("turbo-frame#navigation-streak")
+    if (!frame) return
+
+    if (!frame.hasAttribute("src")) {
+      frame.src = frame.dataset.src
+    } else if (frame.hasAttribute("complete")) {
+      frame.reload()
+    }
   }
 
   setOpen(open) {

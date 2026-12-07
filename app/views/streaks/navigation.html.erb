@@ -1,0 +1,5 @@
+<%= turbo_frame_tag "navigation-streak" do %>
+  <span aria-hidden="true">🔥</span>
+  <span class="visually-hidden">Racha actual: </span>
+  <span class="navigation-streak__count"><%= pluralize(@streak.current, "día", plural: "días") %></span>
+<% end %>

@@ -16,7 +16,13 @@
       <nav id="public-navigation" class="site-nav" aria-label="Navegación principal"
            data-public-navigation-target="panel" data-action="click->public-navigation#closeOnLink">
         <%= link_to "Jugar", new_game_path, class: "site-nav__link", aria: { current: controller_name == "games" ? "page" : nil } %>
-        <%= link_to "Mi racha", streak_path, class: "site-nav__link", aria: { current: controller_name == "streaks" ? "page" : nil } %>
+        <%= link_to streak_path, class: "site-nav__link site-nav__link--streak",
+              data: { turbo_frame: "_top" }, aria: { current: controller_name == "streaks" ? "page" : nil } do %>
+          <span>Mi racha</span>
+          <% if current_player && !current_player.blocked? %>
+            <%= turbo_frame_tag "navigation-streak", loading: :lazy, class: "navigation-streak", data: { src: streak_path } %>
+          <% end %>
+        <% end %>
         <%= link_to "Tabla de posiciones", leaderboard_path, class: "site-nav__link", aria: { current: controller_name == "leaderboards" ? "page" : nil } %>
         <%= link_to "Cómo se juega", instructions_path, class: "site-nav__link", aria: { current: action_name == "instructions" ? "page" : nil } %>
         <% if current_player %>

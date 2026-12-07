@@ -4,5 +4,6 @@ class StreaksController < PublicController
 
   def show
     @streak = current_player.streak_summary
+    render :navigation, layout: "turbo_rails/frame" if turbo_frame_request_id == "navigation-streak"
   end
 end

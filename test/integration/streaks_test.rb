@@ -33,6 +33,55 @@ class StreaksTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", new_game_path, text: "Jugar o retomar partida"
     assert_select ".streak-rules", text: /hora de Argentina/
     assert_select "nav a[href=?][aria-current=page]", streak_path, text: "Mi racha"
+
+    get streak_path, headers: { "Turbo-Frame" => "navigation-streak" }
+    assert_response :success
+    assert_select ".navigation-streak__count", text: "0 días"
+  end
+
+  test "the menu includes a lazy frame without querying the player's games during page rendering" do
+    register_player
+    queries = []
+    subscriber = ->(event) { queries << event.payload[:sql] if event.payload[:sql].match?(/FROM "games"/i) }
+
+    ActiveSupport::Notifications.subscribed(subscriber, "sql.active_record") do
+      get root_path
+    end
+
+    assert_response :success
+    assert_select "nav a[href=?][data-turbo-frame=_top]", streak_path do
+      assert_select "turbo-frame#navigation-streak[loading=lazy][data-src=?]", streak_path
+      assert_select "turbo-frame#navigation-streak[src]", count: 0
+    end
+    assert_empty queries
+  end
+
+  test "the navigation frame returns only the current player's active streak" do
+    player = register_player
+    [ 0, 1, 3, 4, 5 ].each { |days| add_solve(player, days_ago: days) }
+    other = Player.create!(name: "Otro jugador")
+    8.times { |days| add_solve(other, days_ago: days) }
+
+    get streak_path, params: { player_id: other.id }, headers: { "Turbo-Frame" => "navigation-streak" }
+
+    assert_response :success
+    assert_select "turbo-frame#navigation-streak", count: 1 do
+      assert_select ".navigation-streak__count", text: "2 días"
+    end
+    assert_select "#current-streak, #best-streak, header.site-header, footer.site-footer", count: 0
+  end
+
+  test "anonymous visitors have no badge and expired identity breaks out of the frame to registration" do
+    get root_path
+    assert_response :success
+    assert_select "turbo-frame#navigation-streak", count: 0
+
+    get streak_path, headers: { "Turbo-Frame" => "navigation-streak" }
+    assert_redirected_to new_player_path
+    follow_redirect! headers: { "Turbo-Frame" => "navigation-streak" }
+    assert_response :success
+    assert_select "meta[name=turbo-visit-control][content=reload]"
+    assert_select "turbo-frame#navigation-streak", count: 0
   end
 
   test "the summary belongs to the identified player regardless of parameters" do
@@ -89,6 +138,11 @@ class StreaksTest < ActionDispatch::IntegrationTest
     get streak_path
 
     assert_redirected_to blocked_player_path
+
+    get streak_path, headers: { "Turbo-Frame" => "navigation-streak" }
+    assert_redirected_to blocked_player_path
+    follow_redirect!
+    assert_select "turbo-frame#navigation-streak", count: 0
   end
 
   test "the streak section is available from every public menu" do
