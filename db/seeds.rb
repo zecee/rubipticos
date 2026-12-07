@@ -85,3 +85,81 @@ if Rails.env.development? && !Player.exists?(name: "Demo 01")
   end
   puts "Partidas de ejemplo: #{rows.size}."
 end
+
+# Jugadores de demo con historial en las tres dificultades (solo en desarrollo), para mostrar
+# la tabla de posiciones semanal e histórica, las rachas y las partidas resueltas, rendidas,
+# falladas y en curso. Las fechas son relativas al momento de correr db:seed.
+if Rails.env.development? && !Player.exists?(name_key: "lucia")
+  # [dificultad, hace cuántos días, estado, segundos jugados, pistas, intentos]
+  demo_histories = {
+    "Lucía" => [
+      [ "facil", 30, :solved, 45, 0, 1 ], [ "medio", 25, :solved, 170, 0, 1 ],
+      [ "avanzado", 6, :solved, 260, 0, 2 ], [ "facil", 5, :solved, 38, 0, 1 ],
+      [ "medio", 4, :solved, 150, 1, 1 ], [ "avanzado", 3, :failed, 640, 2, 5 ],
+      [ "facil", 3, :solved, 62, 0, 1 ], [ "facil", 2, :solved, 25, 0, 1 ],
+      [ "avanzado", 1, :solved, 410, 1, 3 ], [ "medio", 0, :solved, 120, 0, 1 ]
+    ],
+    "Martín" => [
+      [ "medio", 20, :solved, 240, 1, 2 ], [ "facil", 19, :solved, 70, 0, 1 ],
+      [ "avanzado", 18, :surrendered, 900, 3, 3 ], [ "medio", 10, :solved, 600, 2, 4 ],
+      [ "facil", 2, :solved, 55, 0, 2 ], [ "avanzado", 1, :solved, 1_500, 2, 2 ],
+      [ "medio", 1, :failed, 380, 1, 5 ]
+    ],
+    "Sofía" => [
+      [ "facil", 8, :solved, 95, 1, 2 ], [ "facil", 7, :solved, 130, 2, 3 ],
+      [ "medio", 7, :surrendered, 420, 2, 1 ], [ "facil", 1, :solved, 50, 0, 1 ],
+      [ "facil", 0, :solved, 3_800, 0, 2 ], [ "avanzado", 0, :in_progress, 300, 1, 2 ]
+    ],
+    "Tomás" => [
+      [ "avanzado", 12, :solved, 290, 0, 1 ], [ "avanzado", 11, :solved, 720, 1, 2 ],
+      [ "medio", 3, :solved, 90, 0, 1 ], [ "facil", 3, :surrendered, 200, 4, 2 ]
+    ]
+  }
+
+  # Cada jugador necesita crípticos distintos: si el catálogo no cargó, no se crea nada a medias.
+  needed = demo_histories.values.map { |history| history.map(&:first).tally }
+                         .reduce { |total, counts| total.merge(counts) { |_, a, b| [ a, b ].max } }
+  available = Cryptic.active.group(:difficulty).count
+  missing = needed.select { |difficulty, count| available.fetch(difficulty, 0) < count }.keys
+
+  if missing.any?
+    warn "Jugadores de demo: faltan crípticos activos (#{missing.join(', ')}). " \
+         "Cargá el catálogo y volvé a correr db:seed."
+  else
+    ActiveRecord::Base.transaction do
+      demo_histories.each do |name, history|
+        player = Player.create!(name: name)
+        used_cryptic_ids = []
+
+        history.each.with_index(1) do |(difficulty, days_ago, status, seconds, hints, attempts), index|
+          candidates = Cryptic.active.with_difficulty(difficulty).where.not(id: used_cryptic_ids).order(:external_id)
+          cryptic = candidates.offset(player.id % 3).first || candidates.first
+          used_cryptic_ids << cryptic.id
+
+          # La partida en curso arrancó hace un rato; las terminadas, el día indicado.
+          ended_at = status == :in_progress ? Time.current : days_ago.days.ago - (index * 17).minutes
+          ended_at = ended_at.change(usec: 0)
+          started_at = ended_at - seconds.seconds
+          game = { player: player, cryptic: cryptic, status: status, started_at: started_at,
+                   hints_used: hints, attempts_count: attempts, created_at: started_at, updated_at: ended_at }
+
+          unless status == :in_progress
+            game[:finished_at] = ended_at
+            if status == :solved
+              player.solved_games.reset
+              streak = player.current_streak(today: ended_at.to_date, include_today: true)
+              game[:solved_at] = ended_at
+              game[:points] = Scoring::Calculate.new(
+                cryptic: cryptic, elapsed_seconds: seconds, hints_used: hints, streak_days: streak
+              ).call
+            end
+          end
+
+          Game.create!(game)
+        end
+      end
+    end
+    puts "Jugadores de demo: #{demo_histories.keys.to_sentence} " \
+         "(#{Game.joins(:player).where(players: { name: demo_histories.keys }).count} partidas)."
+  end
+end
