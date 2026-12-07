@@ -72,7 +72,6 @@ module Admin
       permitted
     end
 
-    # TODO: cuando haya mailer, mandar la contraseña por mail y sacar la aclaración de prueba.
     def password_notice(user, password, action)
       "La contraseña para el usuario '#{user.email_address}' #{action} y se envió a su correo electrónico. " \
         "Aclaración: en esta versión de prueba el correo no se envía y la contraseña es: #{password}"
