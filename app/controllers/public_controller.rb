@@ -3,7 +3,5 @@ class PublicController < ApplicationController
 
   include PlayerIdentification
 
-  before_action :redirect_blocked_player
-
   layout "public"
 end

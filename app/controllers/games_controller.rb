@@ -1,5 +1,6 @@
 class GamesController < PublicController
   before_action :require_player
+  before_action :redirect_blocked_player
   before_action :set_game, only: %i[show start answer surrender hint]
 
   def new

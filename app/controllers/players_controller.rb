@@ -1,7 +1,7 @@
 class PlayersController < PublicController
   before_action :require_player, only: %i[edit update new_identity start_over blocked]
+  before_action :redirect_blocked_player, only: %i[edit update]
   before_action :redirect_identified_player, only: %i[new create]
-  skip_before_action :redirect_blocked_player, only: %i[blocked new_identity start_over]
 
   def new
     @player = Player.new
