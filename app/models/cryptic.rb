@@ -1,4 +1,3 @@
-
 class Cryptic < ApplicationRecord
   has_many :games, dependent: :restrict_with_exception
 
@@ -25,12 +24,6 @@ class Cryptic < ApplicationRecord
 
   MATERIAL_RULE_TYPES = %w[oculta anagrama iniciales finales].freeze
   CONNECTORS = %w[y e o u de del la el los las un una].freeze
-  STATUSES = %w[active inactive].freeze
-
-  STATUS_LABELS = {
-    "active" => "Activo",
-    "inactive" => "Inactivo"
-  }.freeze
 
   PlayStats = Data.define(:played_count, :solved_count, :average_solve_seconds) do
     def played?
@@ -51,15 +44,13 @@ class Cryptic < ApplicationRecord
   scope :not_played_by, ->(player) { where.not(id: player.games.select(:cryptic_id)) }
 
   # Configuración de atributos y asociaciones permitidos por Ransack.
+  # answer, hint y explanation quedan afuera a propósito.
   def self.ransackable_attributes(_auth_object = nil)
-    %w[
-      id external_id clue answer puzzle_type difficulty
-      source active created_at updated_at
-    ]
+    %w[difficulty puzzle_type active source]
   end
 
   def self.ransackable_associations(_auth_object = nil)
-    %w[games]
+    []
   end
 
   def self.sources
@@ -76,8 +67,7 @@ class Cryptic < ApplicationRecord
   validate :answer_follows_type_rule
 
   def self.random_available_for(player:, difficulty:)
-    active.with_difficulty(difficulty).not_played_by(player)
-      .order(Arel.sql("RANDOM()")).first
+    active.with_difficulty(difficulty).not_played_by(player).order("RANDOM()").first
   end
 
   # Solo letras en minúscula: sin tildes, espacios ni signos.
@@ -108,16 +98,16 @@ class Cryptic < ApplicationRecord
   # Partidas jugadas: las que arrancaron el cronómetro.
   # El tiempo promedio es el de las resueltas.
   def play_stats
-    played, solved, average = games.where.not(started_at: nil).pick(
-      Arel.sql("COUNT(*)"),
-      Arel.sql("COUNT(solved_at)"),
-      Arel.sql("AVG((julianday(solved_at) - julianday(started_at)) * 86400)")
-    )
+    started = games.where.not(started_at: nil)
+    durations = started.where.not(solved_at: nil).pluck(:started_at, :solved_at)
+                       .map { |started_at, solved_at| solved_at - started_at }
+
+    average = (durations.sum / durations.size).round if durations.any?
 
     PlayStats.new(
-      played_count: played,
-      solved_count: solved,
-      average_solve_seconds: average&.round
+      played_count: started.count,
+      solved_count: durations.size,
+      average_solve_seconds: average
     )
   end
 

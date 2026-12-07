@@ -18,7 +18,7 @@ module Admin
     end
 
     def update
-      active = params.expect(cryptic: [:active]).fetch(:active)
+      active = params.expect(cryptic: [ :active ]).fetch(:active)
       @cryptic.change_activation!(ActiveModel::Type::Boolean.new.cast(active))
       @stats = @cryptic.play_stats
 
