@@ -39,15 +39,35 @@ module Cryptics
         read_timeout: REQUEST_TIMEOUT
       ) { |http| http.request(Net::HTTP::Get.new(uri)) }
 
-      raise FetchError, "respuesta inesperada de la fuente (HTTP #{response.code})" unless response.is_a?(Net::HTTPSuccess)
+      unless response.is_a?(Net::HTTPSuccess)
+        raise FetchError, "respuesta inesperada de la fuente (HTTP #{response.code})"
+      end
 
       payload = JSON.parse(response.body)
       validate_payload!(payload)
       payload
+
     rescue URI::InvalidURIError
       raise FetchError, "la URL de la fuente no es válida"
-    rescue Timeout::Error, SocketError, SystemCallError, IOError, OpenSSL::SSL::SSLError, Net::ProtocolError => e
-      raise FetchError, "no se pudo obtener el catálogo (#{e.class})"
+
+    rescue Net::OpenTimeout
+      raise FetchError, "se agotó el tiempo de espera al conectar con la fuente"
+
+    rescue Net::ReadTimeout
+      raise FetchError, "se agotó el tiempo de espera al recibir el catálogo"
+
+    rescue SocketError
+      raise FetchError, "no se pudo encontrar el servidor de la fuente"
+
+    rescue OpenSSL::SSL::SSLError
+      raise FetchError, "no se pudo establecer una conexión segura con la fuente"
+
+    rescue Timeout::Error
+      raise FetchError, "se agotó el tiempo de espera al comunicarse con la fuente"
+
+    rescue SystemCallError, IOError, Net::ProtocolError
+      raise FetchError, "ocurrió un problema de comunicación con la fuente"
+
     rescue JSON::ParserError
       raise InvalidPayloadError, "el catálogo no es un JSON válido"
     end
