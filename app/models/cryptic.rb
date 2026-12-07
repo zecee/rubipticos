@@ -1,3 +1,4 @@
+
 class Cryptic < ApplicationRecord
   has_many :games, dependent: :restrict_with_exception
 
@@ -5,7 +6,9 @@ class Cryptic < ApplicationRecord
     anagrama oculta charada contenedor inversion supresion homofono
     doble_definicion iniciales finales sustitucion simbolos combinada
   ].freeze
+
   DIFFICULTIES = %w[facil medio avanzado].freeze
+
   PUZZLE_TYPE_LABELS = {
     "anagrama" => "Anagrama", "oculta" => "Oculta", "charada" => "Charada",
     "contenedor" => "Contenedor", "inversion" => "Inversión", "supresion" => "Supresión",
@@ -13,11 +16,21 @@ class Cryptic < ApplicationRecord
     "finales" => "Finales", "sustitucion" => "Sustitución", "simbolos" => "Símbolos",
     "combinada" => "Combinada"
   }.freeze
-  DIFFICULTY_LABELS = { "facil" => "Fácil", "medio" => "Medio", "avanzado" => "Avanzado" }.freeze
+
+  DIFFICULTY_LABELS = {
+    "facil" => "Fácil",
+    "medio" => "Medio",
+    "avanzado" => "Avanzado"
+  }.freeze
+
   MATERIAL_RULE_TYPES = %w[oculta anagrama iniciales finales].freeze
   CONNECTORS = %w[y e o u de del la el los las un una].freeze
   STATUSES = %w[active inactive].freeze
-  STATUS_LABELS = { "active" => "Activo", "inactive" => "Inactivo" }.freeze
+
+  STATUS_LABELS = {
+    "active" => "Activo",
+    "inactive" => "Inactivo"
+  }.freeze
 
   PlayStats = Data.define(:played_count, :solved_count, :average_solve_seconds) do
     def played?
@@ -34,17 +47,19 @@ class Cryptic < ApplicationRecord
   attr_accessor :source_enumeration
 
   scope :active, -> { where(active: true) }
-  scope :with_difficulty, ->(difficulty) { where(difficulty: difficulty) }
+  scope :with_difficulty, ->(*difficulty) { where(difficulty: difficulty) }
   scope :not_played_by, ->(player) { where.not(id: player.games.select(:cryptic_id)) }
 
-  # Filtros del listado del backend. Un valor vacío o desconocido no filtra.
-  def self.filter_by(difficulty: nil, puzzle_type: nil, status: nil, source: nil)
-    scope = all
-    scope = scope.where(difficulty: difficulty) if DIFFICULTIES.include?(difficulty)
-    scope = scope.where(puzzle_type: puzzle_type) if PUZZLE_TYPES.include?(puzzle_type)
-    scope = scope.where(active: status == "active") if STATUSES.include?(status)
-    scope = scope.where(source: source) if source.present?
-    scope
+  # Configuración de atributos y asociaciones permitidos por Ransack.
+  def self.ransackable_attributes(_auth_object = nil)
+    %w[
+      id external_id clue answer puzzle_type difficulty
+      source active created_at updated_at
+    ]
+  end
+
+  def self.ransackable_associations(_auth_object = nil)
+    %w[games]
   end
 
   def self.sources
@@ -65,7 +80,8 @@ class Cryptic < ApplicationRecord
       .order(Arel.sql("RANDOM()")).first
   end
 
-  # Solo letras en minúscula: sin tildes, espacios ni signos. La Ñ se distingue de la N.
+  # Solo letras en minúscula: sin tildes, espacios ni signos.
+  # La Ñ se distingue de la N.
   def self.letters(text)
     text.to_s.unicode_normalize(:nfc).downcase
         .tr("ñ", "\u0001")
@@ -83,19 +99,26 @@ class Cryptic < ApplicationRecord
     DIFFICULTY_LABELS.fetch(difficulty)
   end
 
-  # Un cambio hecho a mano por un admin: el sync ya no lo reactiva por su cuenta.
+  # Un cambio hecho a mano por un admin:
+  # el sync ya no lo reactiva por su cuenta.
   def change_activation!(active)
     update!(active: active, deactivated_by_sync: false)
   end
 
-  # Partidas jugadas: las que arrancaron el cronómetro. El tiempo promedio es el de las resueltas.
+  # Partidas jugadas: las que arrancaron el cronómetro.
+  # El tiempo promedio es el de las resueltas.
   def play_stats
     played, solved, average = games.where.not(started_at: nil).pick(
       Arel.sql("COUNT(*)"),
       Arel.sql("COUNT(solved_at)"),
       Arel.sql("AVG((julianday(solved_at) - julianday(started_at)) * 86400)")
     )
-    PlayStats.new(played_count: played, solved_count: solved, average_solve_seconds: average&.round)
+
+    PlayStats.new(
+      played_count: played,
+      solved_count: solved,
+      average_solve_seconds: average&.round
+    )
   end
 
   def enumeration
@@ -150,7 +173,8 @@ class Cryptic < ApplicationRecord
     end
   end
 
-  # Sin el chequeo contra el array de conectores tomaba dichos conectores y rechazaba erroneamente algunos enunciados
+  # Sin el chequeo contra el array de conectores tomaba dichos
+  # conectores y rechazaba erróneamente algunos enunciados.
   def edge_letters(&edge)
     Array(material).flat_map(&:split)
                   .map { |w| self.class.letters(w) }

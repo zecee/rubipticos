@@ -1,15 +1,16 @@
 module Admin
   class CrypticsController < BaseController
     PER_PAGE = 10
-    FILTERS = %i[difficulty puzzle_type status source].freeze
 
     before_action :set_cryptic, only: %i[show update]
 
     def index
-      @filters = params.permit(*FILTERS).to_h.symbolize_keys
+      @q = Cryptic.ransack(search_params)
       @sources = Cryptic.sources
-      @cryptics = Cryptic.filter_by(**@filters).order(:external_id)
-                         .paginate(page: current_page, per_page: PER_PAGE)
+
+      @cryptics = @q.result
+                     .order(:external_id)
+                     .paginate(page: current_page, per_page: PER_PAGE)
     end
 
     def show
@@ -17,7 +18,7 @@ module Admin
     end
 
     def update
-      active = params.expect(cryptic: [ :active ]).fetch(:active)
+      active = params.expect(cryptic: [:active]).fetch(:active)
       @cryptic.change_activation!(ActiveModel::Type::Boolean.new.cast(active))
       @stats = @cryptic.play_stats
 
@@ -31,6 +32,15 @@ module Admin
 
     def set_cryptic
       @cryptic = Cryptic.find(params[:id])
+    end
+
+    def search_params
+      params.fetch(:q, {}).permit(
+        :difficulty_eq,
+        :puzzle_type_eq,
+        :active_eq,
+        :source_eq
+      )
     end
   end
 end

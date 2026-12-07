@@ -1,30 +1,41 @@
+
 <%= render "admin/shared/page_header", title: "Crípticos",
            description: "Catálogo sincronizado desde la fuente. Para sumar o cambiar crípticos, sincronizá." %>
 
-<%= form_with url: admin_cryptics_path, method: :get, class: "admin-filters", role: "search",
-              aria: { label: "Filtrar crípticos" } do |form| %>
+<%= search_form_for @q, url: admin_cryptics_path, method: :get,
+                    class: "admin-filters",
+                    html: { role: "search", aria: { label: "Filtrar crípticos" } } do |form| %>
   <div class="admin-field">
-    <%= form.label :difficulty, "Dificultad" %>
-    <%= form.select :difficulty, cryptic_filter_options(Cryptic::DIFFICULTY_LABELS, @filters[:difficulty]),
+    <%= form.label :difficulty_eq, "Dificultad" %>
+    <%= form.select :difficulty_eq,
+                    cryptic_filter_options(Cryptic::DIFFICULTY_LABELS, @q.difficulty_eq),
                     include_blank: "Todas" %>
   </div>
+
   <div class="admin-field">
-    <%= form.label :puzzle_type, "Tipo" %>
-    <%= form.select :puzzle_type, cryptic_filter_options(Cryptic::PUZZLE_TYPE_LABELS, @filters[:puzzle_type]),
+    <%= form.label :puzzle_type_eq, "Tipo" %>
+    <%= form.select :puzzle_type_eq,
+                    cryptic_filter_options(Cryptic::PUZZLE_TYPE_LABELS, @q.puzzle_type_eq),
                     include_blank: "Todos" %>
   </div>
+
   <div class="admin-field">
-    <%= form.label :status, "Estado" %>
-    <%= form.select :status, cryptic_filter_options(Cryptic::STATUS_LABELS, @filters[:status]),
+    <%= form.label :active_eq, "Estado" %>
+    <%= form.select :active_eq,
+                    [["Activo", true], ["Inactivo", false]],
+                    { include_blank: "Todos" } %>
+  </div>
+
+  <div class="admin-field">
+    <%= form.label :source_eq, "Origen" %>
+    <%= form.select :source_eq,
+                    options_for_select(@sources, @q.source_eq),
                     include_blank: "Todos" %>
   </div>
-  <div class="admin-field">
-    <%= form.label :source, "Origen" %>
-    <%= form.select :source, options_for_select(@sources, @filters[:source]), include_blank: "Todos" %>
-  </div>
+
   <div class="admin-filters__actions">
     <%= form.button "Filtrar", name: nil, class: "admin-button" %>
-    <% if @filters.compact_blank.any? %>
+    <% if @q.conditions.any? %>
       <%= link_to "Limpiar", admin_cryptics_path %>
     <% end %>
   </div>
@@ -59,7 +70,7 @@
       </div>
 
       <%= will_paginate @cryptics, class: "admin-pagination", inner_window: 2, renderer: Admin::PaginationRenderer %>
-    <% elsif @filters.compact_blank.any? %>
+    <% elsif @q.conditions.any? %>
       <p class="admin-empty">Ningún críptico coincide con los filtros. <%= link_to "Ver todos", admin_cryptics_path %>.</p>
     <% else %>
       <p class="admin-empty">Todavía no hay crípticos. Corré <code>bin/rails db:seed</code> o sincronizá el catálogo.</p>
