@@ -92,53 +92,61 @@ module Admin
     end
 
     test "index filters by difficulty" do
-      get admin_cryptics_path(difficulty: "medio")
+      get admin_cryptics_path(q: { difficulty_eq: "medio" })
 
+      assert_response :success
       assert_select ".admin-table tbody tr", count: 1
       assert_select "tr[id=?]", dom_id(cryptics(:medium))
-      assert_select "select[name=difficulty] option[selected][value=medio]"
+      assert_select 'select[name="q[difficulty_eq]"] option[selected][value="medio"]'
     end
 
     test "pagination keeps the filters" do
       create_extra_cryptics(Admin::CrypticsController::PER_PAGE)
 
-      get admin_cryptics_path(difficulty: "facil")
+      get admin_cryptics_path(q: { difficulty_eq: "facil" })
 
-      assert_select ".admin-pagination a[href=?]", admin_cryptics_path(difficulty: "facil", page: 2)
+      assert_select ".admin-pagination a[href=?]",
+                    admin_cryptics_path(q: { difficulty_eq: "facil" }, page: 2)
     end
 
     test "index says when no cryptic matches the filters" do
-      get admin_cryptics_path(difficulty: "avanzado")
+      get admin_cryptics_path(q: { difficulty_eq: "avanzado" })
 
+      assert_response :success
       assert_select ".admin-table", count: 0
       assert_select ".admin-empty", text: /Ningún críptico coincide/
     end
 
     test "index filters by puzzle type" do
-      get admin_cryptics_path(puzzle_type: "oculta")
+      get admin_cryptics_path(q: { puzzle_type_eq: "oculta" })
 
+      assert_response :success
       assert_select ".admin-table tbody tr", count: 1
       assert_select "tr[id=?]", dom_id(cryptics(:medium))
-      assert_select "select[name=puzzle_type] option[selected][value=oculta]"
+      assert_select 'select[name="q[puzzle_type_eq]"] option[selected][value="oculta"]'
     end
 
     test "index filters by status" do
-      get admin_cryptics_path(difficulty: "facil", status: "inactive")
+      get admin_cryptics_path(
+        q: { difficulty_eq: "facil", active_eq: "false" }
+      )
 
+      assert_response :success
       assert_select ".admin-table tbody tr", count: 1
       assert_select "tr[id=?]", dom_id(cryptics(:inactive))
-      assert_select "select[name=status] option[selected][value=inactive]"
+      assert_select 'select[name="q[active_eq]"] option[selected][value="false"]'
     end
 
     test "index filters by source" do
       cryptics(:medium).update_columns(source: "propia")
 
-      get admin_cryptics_path(source: "propia")
+      get admin_cryptics_path(q: { source_eq: "propia" })
 
+      assert_response :success
       assert_select ".admin-table tbody tr", count: 1
       assert_select "tr[id=?]", dom_id(cryptics(:medium))
-      assert_select "select[name=source] option[selected][value=propia]"
-      assert_select "select[name=source] option[value=test]"
+      assert_select 'select[name="q[source_eq]"] option[selected][value="propia"]'
+      assert_select 'select[name="q[source_eq]"] option[value="test"]'
     end
 
     test "admin deactivates and reactivates a cryptic with turbo streams" do

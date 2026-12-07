@@ -1,3 +1,4 @@
+
 require "test_helper"
 
 class CrypticTest < ActiveSupport::TestCase
@@ -29,29 +30,50 @@ class CrypticTest < ActiveSupport::TestCase
     assert_equal "Fácil", cryptic.difficulty_label
   end
 
-  test "filter_by narrows by difficulty and ignores blank or unknown values" do
-    assert_equal [ cryptics(:easy), cryptics(:inactive) ].sort, Cryptic.filter_by(difficulty: "facil").sort
-    assert_equal Cryptic.count, Cryptic.filter_by(difficulty: "").count
-    assert_equal Cryptic.count, Cryptic.filter_by(difficulty: "imposible").count
+  test "ransack filters by difficulty and ignores blank or unknown values" do
+    assert_equal [ cryptics(:easy), cryptics(:inactive) ].sort,
+                 Cryptic.ransack(difficulty_eq: "facil").result.to_a.sort
+
+    assert_equal Cryptic.count,
+                 Cryptic.ransack(difficulty_eq: "").result.count
+
+    assert_equal 0,
+                 Cryptic.ransack(difficulty_eq: "imposible").result.count
   end
 
-  test "filter_by narrows by puzzle type and combines filters" do
-    assert_equal [ cryptics(:medium) ], Cryptic.filter_by(puzzle_type: "oculta").to_a
-    assert_empty Cryptic.filter_by(puzzle_type: "oculta", difficulty: "facil")
-    assert_equal Cryptic.count, Cryptic.filter_by(puzzle_type: "otro").count
+  test "ransack filters by puzzle type and combines filters" do
+    assert_equal [ cryptics(:medium) ],
+                 Cryptic.ransack(puzzle_type_eq: "oculta").result.to_a
+
+    assert_empty Cryptic.ransack(
+      puzzle_type_eq: "oculta",
+      difficulty_eq: "facil"
+    ).result
+
+    assert_equal 0,
+                 Cryptic.ransack(puzzle_type_eq: "otro").result.count
   end
 
-  test "filter_by narrows by status" do
-    assert_equal [ cryptics(:inactive) ], Cryptic.filter_by(status: "inactive").to_a
-    assert_equal [ cryptics(:easy) ], Cryptic.filter_by(difficulty: "facil", status: "active").to_a
-    assert_equal Cryptic.count, Cryptic.filter_by(status: "x").count
+  test "ransack filters by status" do
+    assert_equal [ cryptics(:inactive) ],
+                 Cryptic.ransack(active_eq: false).result.to_a
+
+    assert_equal [ cryptics(:easy) ],
+                 Cryptic.ransack(difficulty_eq: "facil", active_eq: true).result.to_a
+
+    assert_equal Cryptic.count,
+                Cryptic.ransack(active_eq: "x").result.count
   end
 
-  test "filter_by narrows by source and sources lists each origin once" do
+  test "ransack filters by source and sources lists each origin once" do
     cryptics(:medium).update_columns(source: "propia")
 
-    assert_equal [ cryptics(:medium) ], Cryptic.filter_by(source: "propia").to_a
-    assert_equal Cryptic.count, Cryptic.filter_by(source: "").count
+    assert_equal [ cryptics(:medium) ],
+                 Cryptic.ransack(source_eq: "propia").result.to_a
+
+    assert_equal Cryptic.count,
+                 Cryptic.ransack(source_eq: "").result.count
+
     assert_equal %w[propia test], Cryptic.sources
   end
 
@@ -98,7 +120,13 @@ class CrypticTest < ActiveSupport::TestCase
   def insert_game(cryptic, started_at: nil, solved_at: nil)
     player = Player.create!(name: "Jugador #{Player.count + 1}")
     status = started_at ? "IN_PROGRESS" : "PREPARED"
-    Game.insert!({ player_id: player.id, cryptic_id: cryptic.id, status: status,
-                   started_at: started_at, solved_at: solved_at })
+
+    Game.insert!({
+      player_id: player.id,
+      cryptic_id: cryptic.id,
+      status: status,
+      started_at: started_at,
+      solved_at: solved_at
+    })
   end
 end
