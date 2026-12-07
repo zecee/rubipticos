@@ -44,6 +44,10 @@ class PlayersController < PublicController
     redirect_to new_player_path, notice: "Elegí un nombre para tu nuevo jugador.", status: :see_other
   end
 
+  def blocked
+    redirect_to root_path unless current_player.blocked?
+  end
+
   private
 
   def player_params
@@ -57,9 +61,5 @@ class PlayersController < PublicController
 
   def redirect_identified_player
     redirect_to root_path if current_player
-  end
-
-  def blocked
-    redirect_to root_path unless current_player.blocked?
   end
 end
