@@ -12,4 +12,10 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     # A fresh browser per test also isolates cookies and browser storage.
     Capybara.current_session.driver.define_singleton_method(:reset!) { quit }
   end
+
+  def use_mobile_viewport(width: 390, height: 844)
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride",
+      width: width, height: height, deviceScaleFactor: 1, mobile: true)
+    page.driver.browser.execute_cdp("Emulation.setTouchEmulationEnabled", enabled: true, maxTouchPoints: 1)
+  end
 end

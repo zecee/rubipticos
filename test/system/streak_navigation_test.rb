@@ -25,8 +25,9 @@ class StreakNavigationTest < ApplicationSystemTestCase
   end
 
   test "the summary fits a mobile viewport and supports dark mode" do
-    page.current_window.resize_to(390, 844)
+    use_mobile_viewport
     register_player
+    find("button.navigation-toggle").click
     click_link "Mi racha"
     assert_selector "#current-streak .streak-card__count", text: "0 días"
     assert_selector "#best-streak .streak-card__count", text: "0 días"

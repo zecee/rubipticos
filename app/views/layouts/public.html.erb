@@ -6,13 +6,15 @@
 
 <% content_for :header do %>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
-  <header class="site-header">
+  <header class="site-header" data-controller="public-navigation"
+          data-action="click@window->public-navigation#dismiss keydown.esc@window->public-navigation#close turbo:before-cache@document->public-navigation#close">
     <div class="site-header__inner" data-controller="theme" data-action="storage@window->theme#restore">
       <%= link_to root_path, class: "brand", aria: { label: "Rubípticos · Inicio" } do %>
         <%= image_tag "ruby-mark.svg", width: 36, height: 36, alt: "" %>
         <span>Rubípticos<span class="brand__dot">.</span></span>
       <% end %>
-      <nav class="site-nav" aria-label="Navegación principal">
+      <nav id="public-navigation" class="site-nav" aria-label="Navegación principal"
+           data-public-navigation-target="panel" data-action="click->public-navigation#closeOnLink">
         <%= link_to "Jugar", new_game_path, class: "site-nav__link", aria: { current: controller_name == "games" ? "page" : nil } %>
         <%= link_to "Mi racha", streak_path, class: "site-nav__link", aria: { current: controller_name == "streaks" ? "page" : nil } %>
         <%= link_to "Tabla de posiciones", leaderboard_path, class: "site-nav__link", aria: { current: controller_name == "leaderboards" ? "page" : nil } %>
@@ -25,11 +27,19 @@
         <% else %>
           <%= link_to "Elegir nombre", new_player_path, class: "site-nav__player", aria: { current: controller_name == "players" ? "page" : nil } %>
         <% end %>
+      </nav>
+      <div class="site-header__actions">
         <button type="button" class="theme-toggle" aria-label="Modo oscuro" aria-pressed="false"
                 title="Activar modo oscuro" data-theme-target="button" data-action="theme#toggle" hidden>
           <span data-theme-target="icon" aria-hidden="true">☾</span>
         </button>
-      </nav>
+        <button id="public-navigation-toggle" type="button" class="navigation-toggle" aria-label="Abrir menú"
+                aria-controls="public-navigation" aria-expanded="false" data-public-navigation-target="toggle"
+                data-action="public-navigation#toggle" hidden>
+          <span class="navigation-toggle__open" aria-hidden="true">☰</span>
+          <span class="navigation-toggle__close" aria-hidden="true">×</span>
+        </button>
+      </div>
     </div>
   </header>
 <% end %>
