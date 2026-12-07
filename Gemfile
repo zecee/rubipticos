@@ -46,6 +46,9 @@ gem "rails-i18n"
 # Paginación de listados [https://github.com/mislav/will_paginate]
 gem "will_paginate", "~> 4.0"
 
+# Búsqueda y filtros del backend [https://github.com/activerecord-hackery/ransack]
+gem "ransack", "~> 4.4"
+
 group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
