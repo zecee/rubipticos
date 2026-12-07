@@ -60,17 +60,17 @@ class LeaderboardsTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "a blocked player is redirected out of the frame to the blocked page" do
+  test "a blocked player can still read the leaderboard, even inside the frame, without a row of their own" do
     post player_path, params: { player: { name: "Jugador" } }
-    Player.find_by!(name: "Jugador").block!
+    blocked = Player.find_by!(name: "Jugador")
+    blocked.block!
 
     get leaderboard_path, headers: { "Turbo-Frame" => "leaderboard" }
 
-    assert_redirected_to blocked_player_path
-    follow_redirect!
     assert_response :success
-    assert_select "meta[name=turbo-visit-control][content=reload]"
-    assert_select "h1", text: "Tu nombre está bloqueado."
+    assert_select "turbo-frame#leaderboard"
+    assert_select ".leaderboard-current-player", count: 0
+    assert_select "#leaderboard-player-#{blocked.id}", count: 0
   end
 
   test "the public menu links to the leaderboard before and after identification" do
